@@ -1,0 +1,1807 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dijitalden Sahneye, Sahneden Kitaba | Dijital Kitap Öneri ve Fragman Platformu</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #faf8f5;
+            color: #1e293b;
+            font-family: 'Inter', system-ui, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1ede6;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        @keyframes modalPop {
+            0% { opacity: 0; transform: scale(0.96) translateY(8px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-modal {
+            animation: modalPop 0.2s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-100 selection:text-amber-900">
+
+    <!-- Üst Gezinme Çubuğu -->
+    <header class="sticky top-0 z-30 bg-[#1e293b]/95 backdrop-blur-md border-b border-slate-700/60 text-white shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-18 flex items-center justify-between gap-3">
+            <!-- Sol: Proje Kimliği -->
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-amber-500 to-orange-700 flex items-center justify-center shadow-inner shrink-0">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                    </svg>
+                </div>
+                <div class="truncate">
+                    <p class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-amber-300 truncate">TÜBİTAK 2204-B Projesi</p>
+                    <p class="text-sm sm:text-base font-bold text-white truncate">Dijitalden Sahneye, Sahneden Kitaba</p>
+                </div>
+            </div>
+
+            <!-- Sağ: Canlı Kitap Sayacı Rozeti -->
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <span id="liveBookCountBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-white/10 border border-white/15 text-amber-200 text-xs sm:text-sm font-bold">
+                    📚 <span id="headerTotalBooks">84</span> Kitap
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero ve Arama Bölümü -->
+    <section class="relative overflow-hidden bg-gradient-to-br from-[#1e293b] via-[#243447] to-[#2c3e50] text-white">
+        <div class="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-amber-500/15 blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-teal-400/10 blur-3xl pointer-events-none"></div>
+
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+            <div class="max-w-4xl">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-amber-200 text-xs sm:text-sm font-medium mb-3.5">
+                    <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                    Ressam Osman Hamdi Bey Ortaokulu — Dijital Kitap Öneri ve Yapay Zekâ Fragman Platformu
+                </div>
+                <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight text-white">
+                    Dijitalden Sahneye, Sahneden Kitaba:
+                    <span class="text-amber-300">Yapay Zekâ ve Tiyatro Destekli Okuma Kültürü</span>
+                </h1>
+                <p class="mt-3 text-sm sm:text-base text-slate-200/90 leading-relaxed max-w-2xl">
+                    Öne çıkan yapay zekâ kitap fragmanlarını izle, derslere ve Türkiye Yüzyılı Maarif Modeli değerlerine göre yeni kitaplar keşfet, okul kütüphanemize alınmasını istediğin eserleri talep et.
+                </p>
+            </div>
+
+            <!-- Anlık Türkçe Duyarlı Arama Kutusu -->
+            <div class="mt-6 max-w-2xl">
+                <label for="searchInput" class="sr-only">Kitap adı, yazar, ders veya değer ara</label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/>
+                        </svg>
+                    </div>
+                    <input id="searchInput" type="text"
+                        placeholder="Kitap adı, yazar, ders veya değer ara... (Örn: Ekonomi Okulu, Din Kültürü, İradeli)"
+                        class="w-full pl-11 pr-11 py-3.5 sm:py-4 rounded-2xl bg-white text-slate-800 placeholder-slate-400 text-sm sm:text-base shadow-lg border-2 border-transparent focus:border-amber-400 focus:outline-none transition">
+                    <button id="clearSearchBtn" type="button" aria-label="Aramayı temizle"
+                        class="hidden absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-slate-600">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Ana İçerik -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-9">
+
+        <!-- 6 Ana Gezinme Sekmesi -->
+        <nav aria-label="Ana kategoriler" class="flex flex-wrap gap-2 sm:gap-2.5 pb-4 border-b border-slate-200/90">
+            <button type="button" data-tab="featured" class="tab-btn px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl text-sm sm:text-base font-semibold transition">
+                🎬 Öne Çıkan Fragmanlar
+            </button>
+            <button type="button" data-tab="subjects" class="tab-btn px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl text-sm sm:text-base font-semibold transition">
+                📚 Derslere Göre
+            </button>
+            <button type="button" data-tab="values" class="tab-btn px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl text-sm sm:text-base font-semibold transition">
+                🌟 Maarif Değerleri
+            </button>
+            <button type="button" data-tab="aile" class="tab-btn px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl text-sm sm:text-base font-semibold transition">
+                👨‍👩‍👧 Ailelere Yönelik
+            </button>
+            <button type="button" data-tab="ogretmen" class="tab-btn px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl text-sm sm:text-base font-semibold transition">
+                👩‍🏫 Öğretmenlere Yönelik
+            </button>
+            <button type="button" data-tab="requests" class="tab-btn px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl text-sm sm:text-base font-semibold transition inline-flex items-center gap-2">
+                <span>🏛️ Kütüphane Talepleri</span>
+                <span id="tabRequestsBadge" class="inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 rounded-full bg-amber-600 text-white text-xs font-extrabold">0</span>
+            </button>
+        </nav>
+
+        <!-- Alt Filtre Çipleri (Dersler veya Maarif Değerleri seçildiğinde görünür) -->
+        <div id="subFilterContainer" class="hidden mt-5 flex flex-wrap gap-2"></div>
+
+        <!-- Bölüm Başlığı ve Sonuç Sayısı -->
+        <div class="mt-6 mb-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h2 id="sectionHeading" class="text-lg sm:text-2xl font-bold text-slate-800">Öne Çıkan Fragmanlar</h2>
+                <p id="sectionDescription" class="text-xs sm:text-sm text-slate-500 mt-0.5"></p>
+            </div>
+            <span id="resultCountBadge" class="inline-flex items-center px-3.5 py-1.5 rounded-full bg-slate-200/80 text-slate-700 text-xs sm:text-sm font-semibold">
+                0 kitap
+            </span>
+        </div>
+
+        <!-- Kitap Kartları Izgarası -->
+        <div id="cardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6"></div>
+
+        <!-- Kütüphane Talepleri Liderlik Tablosu Görünümü -->
+        <section id="requestsBoardSection" class="hidden bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+            <div class="p-5 sm:p-6 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3 bg-[#faf8f5]">
+                <div>
+                    <h3 class="text-base sm:text-lg font-bold text-slate-800">En Çok Talep Edilen Kitaplar</h3>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Kitap kartlarındaki "❤️ Kütüphaneye Talep Et" butonuna basılan eserler oy sayısına göre sıralanır.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="copyRequestsBtn" type="button"
+                        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1e293b] hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                        </svg>
+                        <span>Özeti Kopyala</span>
+                    </button>
+                    <button id="clearRequestsBtn" type="button"
+                        class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 transition">
+                        Talepleri Sıfırla
+                    </button>
+                </div>
+            </div>
+            <div id="requestsListContainer" class="p-5 sm:p-6 space-y-3"></div>
+        </section>
+
+        <!-- Boş Sonuç Durumu -->
+        <div id="emptyState" class="hidden text-center py-14 px-4 bg-white rounded-2xl border border-slate-200/90 shadow-sm">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/>
+                </svg>
+            </div>
+            <h3 class="text-base sm:text-lg font-bold text-slate-800">Aramanızla eşleşen kitap bulunamadı</h3>
+            <p class="text-sm text-slate-500 mt-1">Farklı bir kelime deneyebilir veya sekmeler arasında geçiş yapabilirsiniz.</p>
+        </div>
+    </main>
+
+    <!-- Alt Bilgi -->
+    <footer class="mt-12 bg-[#1e293b] text-slate-300 border-t border-slate-700/60">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
+            <div class="text-center sm:text-left">
+                <p class="font-semibold text-white">Dijitalden Sahneye, Sahneden Kitaba: Yapay Zekâ ve Tiyatro Destekli Okuma Kültürü</p>
+                <p class="text-slate-400 mt-0.5">MEB & TÜBİTAK 2204-B Araştırma Projesi • Ressam Osman Hamdi Bey Ortaokulu (Darıca / Kocaeli)</p>
+            </div>
+            <p class="text-slate-400 text-center sm:text-right">
+                Ticari olmayan bilimsel araştırma ve eğitim amaçlıdır.
+            </p>
+        </div>
+    </footer>
+
+    <!-- 16:9 YouTube Fragman Modalı -->
+    <div id="trailerModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/75 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="trailerModalTitle">
+        <div class="animate-modal bg-white w-full max-w-3xl rounded-2xl shadow-2xl overflow-hidden border border-slate-200 max-h-[92vh] flex flex-col">
+            <!-- Başlık -->
+            <div class="px-5 py-4 bg-[#1e293b] text-white flex items-center justify-between gap-4">
+                <div class="min-w-0">
+                    <p id="trailerModalMeta" class="text-xs font-semibold text-amber-300 uppercase tracking-wider truncate"></p>
+                    <h3 id="trailerModalTitle" class="text-base sm:text-xl font-bold truncate"></h3>
+                </div>
+                <button id="closeTrailerModal" type="button" aria-label="Pencereyi kapat"
+                    class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Gövde -->
+            <div class="p-5 overflow-y-auto space-y-4">
+                <!-- 16:9 Video / Hazırlık Alanı -->
+                <div id="trailerPlayerContainer" class="relative w-full aspect-video rounded-xl overflow-hidden bg-slate-900 shadow-inner"></div>
+
+                <!-- Kitap Bilgisi ve Rozetler -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <div id="trailerModalBadges" class="flex flex-wrap gap-2"></div>
+                    <button id="trailerModalRequestBtn" type="button"
+                        class="px-4 py-2.5 rounded-xl font-semibold text-sm transition flex items-center gap-2 shrink-0">
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Bildirim Alanı -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        /* =========================================================================
+           1. KİTAP VERİTABANI (BOOKS) — 84 BENZERSİZ ESER
+           -------------------------------------------------------------------------
+           YOUTUBE FRAGMANI EKLEME:
+           Her kitabın `youtubeId: ""` alanına YouTube video kodunu yazmanız
+           yeterlidir (Örn: https://youtu.be/dQw4w9WgXcQ için "dQw4w9WgXcQ").
+           KURAL: Ticari olmayan bilimsel araştırma kapsamında yayınevi adı yazılmaz.
+           ========================================================================= */
+        const BOOKS = [
+            // --- 1. ÖNE ÇIKAN 6 YAPAY ZEKÂ FRAGMAN KİTABI (featured: true) ---
+            {
+                id: 1,
+                title: "Telefon Melefon Yok!",
+                author: "Şermin Yaşar",
+                ders: "",
+                deger: "Sağlıklı",
+                audience: "Öğrenci",
+                featured: true,
+                hook: "Koca Dede'nin 98. yaş günü partisinde telefonlar ellere gerçekten yapışırsa ne olur?",
+                youtubeId: ""
+            },
+            {
+                id: 2,
+                title: "Ali Nazik",
+                author: "Anıl Basılı",
+                ders: "",
+                deger: "Ahlaklı",
+                audience: "Öğrenci",
+                featured: true,
+                hook: "Özür dilememek için kırk takla atanların dünyasında nazik ve iyi kalpli kalmak mümkün mü?",
+                youtubeId: ""
+            },
+            {
+                id: 3,
+                title: "Ekonomi Okulu",
+                author: "Yaşar Bayraktar",
+                ders: "Matematik",
+                deger: "İradeli",
+                audience: "Öğrenci",
+                featured: true,
+                hook: "Lidya topraklarında keşfedilen yer altı şehriyle gelen serveti en akıllı kim yönetecek?",
+                youtubeId: ""
+            },
+            {
+                id: 4,
+                title: "Benim İçin Bir Yıldız Sakla",
+                author: "Ferhat Taştekin",
+                ders: "",
+                deger: "Vatansever",
+                audience: "Öğrenci",
+                featured: true,
+                hook: "Ayasofya'nın altındaki turkuaz ışıklı kapıdan geçip yüzyıllar öncesine uzanan gizemli bir yolculuk.",
+                youtubeId: ""
+            },
+            {
+                id: 5,
+                title: "Başarısızlar Kulübü",
+                author: "Anıl Basılı",
+                ders: "",
+                deger: "Cesaretli",
+                audience: "Öğrenci",
+                featured: true,
+                hook: "Başarısız olma korkusuyla yüzleşmeye cesaret eden Çimen, Yağmur ve Polen'in dayanışma hikâyesi.",
+                youtubeId: ""
+            },
+            {
+                id: 6,
+                title: "Yeşil Parmaklı Tistu",
+                author: "Maurice Druon",
+                ders: "",
+                deger: "Ahlaklı",
+                audience: "Öğrenci",
+                featured: true,
+                hook: "Dokunduğu her gri duvarı çiçek bahçesine dönüştüren gizemli bir çocuğun barış ve iyilik masalı.",
+                youtubeId: ""
+            },
+
+            // --- 2. DERSLERE GÖRE: MATEMATİK ---
+            {
+                id: 7,
+                title: "Kraliçeyi Kurtarmak",
+                author: "Vladimir Tumanov",
+                ders: "Matematik",
+                deger: "",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Bir masal diyarında tutsak kalan kraliçeyi kurtarmanın tek yolu, şifreli matematik bulmacalarını çözmekten geçer.",
+                youtubeId: ""
+            },
+            {
+                id: 8,
+                title: "Matematiğin Kaç Canı Var?",
+                author: "",
+                ders: "Matematik",
+                deger: "",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Günlük hayatın her köşesine gizlenmiş sayıların ve mantık oyunlarının eğlenceli dünyasına bir keşif.",
+                youtubeId: ""
+            },
+            {
+                id: 9,
+                title: "Sayıların İzinde Serisi",
+                author: "",
+                ders: "Matematik",
+                deger: "",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Sayıların tarih boyunca insanlığa nasıl yol gösterdiğini merak uyandıran maceralarla anlatan sürükleyici bir seri.",
+                youtubeId: ""
+            },
+            {
+                id: 10,
+                title: "Sayılar Diyarındaki Kedi",
+                author: "",
+                ders: "Matematik",
+                deger: "",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Meraklı bir kedinin peşinden sayılarla dolu şaşırtıcı bir diyara uzanan keyifli bir okuma yolculuğu.",
+                youtubeId: ""
+            },
+
+            // --- 3. DERSLERE GÖRE: SOSYAL BİLGİLER ---
+            {
+                id: 11,
+                title: "Haritada Kaybolmak",
+                author: "Vladimir Tumanov",
+                ders: "Sosyal Bilgiler",
+                deger: "Sorgulayıcı",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Gizemli bir haritanın peşine düşen iki kardeş, coğrafya ipuçlarını çözerek dünyayı dolaşmak zorunda kalır.",
+                youtubeId: ""
+            },
+            {
+                id: 12,
+                title: "Yeşil Ada'nın Çocukları",
+                author: "",
+                ders: "Sosyal Bilgiler",
+                deger: "",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Doğayla ve tarihle iç içe büyüyen çocukların dostluk, dayanışma ve keşif dolu serüveni.",
+                youtubeId: ""
+            },
+            {
+                id: 13,
+                title: "Çocuklar İçin Türk Tarihi",
+                author: "Ayşegül Çakır",
+                ders: "Sosyal Bilgiler",
+                deger: "Vatansever",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Orta Asya'dan günümüze uzanan köklü tarihimizin dönüm noktalarını akıcı ve anlaşılır bir dille keşfedin.",
+                youtubeId: ""
+            },
+            {
+                id: 14,
+                title: "Eğlenceli Tarih Serisi",
+                author: "",
+                ders: "Sosyal Bilgiler",
+                deger: "",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Geçmiş çağlardaki ilginç olayları ve unutulmaz karakterleri mizah dolu bir anlatımla tanıtan keyifli bir seri.",
+                youtubeId: ""
+            },
+            {
+                id: 15,
+                title: "Sen Yokken Neler Oldu",
+                author: "",
+                ders: "Sosyal Bilgiler",
+                deger: "",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Biz dünyaya gelmeden önce insanlık tarihini değiştiren şaşırtıcı gelişmelere zaman tünelinden bir bakış.",
+                youtubeId: ""
+            },
+
+            // --- 4. DERSLERE GÖRE: FEN BİLİMLERİ ---
+            {
+                id: 16,
+                title: "İnsan Vücudu Tiyatrosu",
+                author: "",
+                ders: "Fen Bilimleri",
+                deger: "",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Kemiklerden kalbe kadar vücudumuzdaki tüm sistemler sahneye çıkıyor ve kendi hikâyelerini anlatıyor.",
+                youtubeId: ""
+            },
+            {
+                id: 17,
+                title: "Hücreler Arası Macera",
+                author: "",
+                ders: "Fen Bilimleri",
+                deger: "",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Mikroskobik bir evrene küçülüp hücrelerin gizli görevlerini yakından izlemeye hazır mısın?",
+                youtubeId: ""
+            },
+            {
+                id: 18,
+                title: "Başka Bir Gezegen Yok",
+                author: "",
+                ders: "Fen Bilimleri",
+                deger: "",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Dünyamızı korumak için küçük adımların nasıl büyük bir fark yaratabileceğini gösteren ilham verici bir rehber.",
+                youtubeId: ""
+            },
+            {
+                id: 19,
+                title: "101 Bilim Deneyi",
+                author: "",
+                ders: "Fen Bilimleri",
+                deger: "",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Evdeki basit malzemelerle bilimin arkasındaki sırları uygulamalı olarak keşfetmeni sağlayan deneyler.",
+                youtubeId: ""
+            },
+            {
+                id: 20,
+                title: "Bilim İnsanlarının İzinde",
+                author: "",
+                ders: "Fen Bilimleri",
+                deger: "",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Meraklarının peşinden giderek dünyayı değiştiren bilim insanlarının azim dolu yaşam öyküleri.",
+                youtubeId: ""
+            },
+
+            // --- 5. DERSLERE GÖRE: DİN KÜLTÜRÜ ---
+            {
+                id: 21,
+                title: "Allah'ım Ben Geldim",
+                author: "Hatice Kübra Tongar",
+                ders: "Din Kültürü",
+                deger: "",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Namaz kılmak için 10 harika sebep üzerine samimi ve neşeli bir keşif.",
+                youtubeId: ""
+            },
+            {
+                id: 22,
+                title: "Oruç Kahramanları",
+                author: "",
+                ders: "Din Kültürü",
+                deger: "",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Ramazan ayının paylaşma, sabır ve neşe dolu iklimini çocukların gözünden anlatan sıcacık hikâyeler.",
+                youtubeId: ""
+            },
+            {
+                id: 23,
+                title: "Tarazlar",
+                author: "",
+                ders: "Din Kültürü",
+                deger: "",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "İyilik, sorumluluk ve değerler üzerine düşündüren özgün karakterlerle dolu bir okuma deneyimi.",
+                youtubeId: ""
+            },
+            {
+                id: 24,
+                title: "Çocuklar İçin Adab-ı Muaşeret",
+                author: "",
+                ders: "Din Kültürü",
+                deger: "",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Günlük hayatta nezaket, saygı ve güzel iletişimin inceliklerini örneklerle öğreten yol gösterici bir kitap.",
+                youtubeId: ""
+            },
+            {
+                id: 25,
+                title: "Şükür Müzesi",
+                author: "",
+                ders: "Din Kültürü",
+                deger: "",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Hayatımızdaki küçük ama kıymetli güzellikleri fark etmeyi öğreten dingin ve anlamlı bir yolculuk.",
+                youtubeId: ""
+            },
+
+            // --- 6. DERSLERE GÖRE: İNGİLİZCE ---
+            {
+                id: 26,
+                title: "Animal Farm",
+                author: "George Orwell",
+                ders: "İngilizce",
+                deger: "",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Bir çiftlikte özgürlük hayaliyle başlayan düzenin nasıl beklenmedik bir yöne evrildiğini anlatan unutulmaz klasik.",
+                youtubeId: ""
+            },
+            {
+                id: 27,
+                title: "The Adventures of Tom Sawyer",
+                author: "Mark Twain",
+                ders: "İngilizce",
+                deger: "",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Mississippi kıyılarında hayal gücü sınırsız, yaramaz ve cesur Tom Sawyer'ın bitmek bilmeyen maceraları.",
+                youtubeId: ""
+            },
+            {
+                id: 28,
+                title: "Alice's Adventures in Wonderland",
+                author: "Lewis Carroll",
+                ders: "İngilizce",
+                deger: "",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Beyaz Tavşan'ın peşinden giden Alice, kuralların tersine döndüğü tuhaf ve büyülü bir dünyaya düşer.",
+                youtubeId: ""
+            },
+            {
+                id: 29,
+                title: "Robin Hood",
+                author: "",
+                ders: "İngilizce",
+                deger: "",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Sherwood Ormanı'nda adalet ve dayanışma için mücadele eden efsanevi okçunun heyecan dolu serüveni.",
+                youtubeId: ""
+            },
+            {
+                id: 30,
+                title: "Heidi",
+                author: "Johanna Spyri",
+                ders: "İngilizce",
+                deger: "",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Alplerin temiz havasında dedesiyle yaşayan neşeli Heidi'nin sevgi ve dostlukla kalpleri ısıtan hikâyesi.",
+                youtubeId: ""
+            },
+            {
+                id: 31,
+                title: "Peter Pan",
+                author: "J. M. Barrie",
+                ders: "İngilizce",
+                deger: "",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Hiç büyümek istemeyen bir çocuk ve Varolmayan Ülke'ye doğru yıldızların ötesine uzanan fantastik bir uçuş.",
+                youtubeId: ""
+            },
+
+            // --- 7. DERSLERE GÖRE: MÜZİK ---
+            {
+                id: 32,
+                title: "Uzaylı Sebzeler Müzikten Anlar mı?",
+                author: "",
+                ders: "Müzik",
+                deger: "",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Notaların ritmi ve mizahın gücü bir araya gelince ortaya çıkan eğlenceli, sıra dışı bir müzik macerası.",
+                youtubeId: ""
+            },
+            {
+                id: 33,
+                title: "Müziğin Rengi",
+                author: "",
+                ders: "Müzik",
+                deger: "Estetik",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Seslerin ve melodilerin hayal dünyamızda nasıl renklere dönüştüğünü hissettiren duyarlı bir anlatı.",
+                youtubeId: ""
+            },
+            {
+                id: 34,
+                title: "Duygu Orkestrası",
+                author: "",
+                ders: "Müzik",
+                deger: "",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "İçimizdeki tüm duyguların birer enstrüman gibi uyum içinde çalmayı öğrendiği melodik bir hikâye.",
+                youtubeId: ""
+            },
+            {
+                id: 35,
+                title: "İçimdeki Müzik",
+                author: "Sharon M. Draper",
+                ders: "Müzik",
+                deger: "Estetik",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Konuşamasa da zihninde binlerce kelime ve melodi taşıyan Melody'nin sesini dünyaya duyurma mücadelesi.",
+                youtubeId: ""
+            },
+            {
+                id: 36,
+                title: "İçimdeki Melodi",
+                author: "Sharon M. Draper",
+                ders: "Müzik",
+                deger: "",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Melody'nin yeni başlangıçlar, yaz kampı ve özgüven dolu serüveninin devamında onu neler bekliyor?",
+                youtubeId: ""
+            },
+
+            // --- 8. DERSLERE GÖRE: BİLİŞİM ---
+            {
+                id: 37,
+                title: "Zaman Bisikleti",
+                author: "Bilgin Adalı",
+                ders: "Bilişim",
+                deger: "Üretken",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Kendi icat ettikleri zaman bisikletiyle tarih öncesi çağlara yolculuk yapan iki kardeşin bilim kurgu macerası.",
+                youtubeId: ""
+            },
+            {
+                id: 38,
+                title: "Charlie'nin Çikolata Fabrikası",
+                author: "Roald Dahl",
+                ders: "Bilişim",
+                deger: "",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Altın bileti bulan beş çocuk, Willy Wonka'nın akıl almaz icatlarla dolu gizemli fabrikasına adım atıyor.",
+                youtubeId: ""
+            },
+            {
+                id: 39,
+                title: "Robi",
+                author: "",
+                ders: "Bilişim",
+                deger: "",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Teknoloji, robotlar ve insan dostluğu arasındaki sınırı sorgulatan sürükleyici bir gelecek hikâyesi.",
+                youtubeId: ""
+            },
+            {
+                id: 40,
+                title: "Dünyayı Değiştiren İcatlar",
+                author: "",
+                ders: "Bilişim",
+                deger: "",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Tekerlekten yapay zekâya kadar hayatımızı kolaylaştıran büyük buluşların arkasındaki ilginç fikirler.",
+                youtubeId: ""
+            },
+            {
+                id: 41,
+                title: "Siber Yalan",
+                author: "",
+                ders: "Bilişim",
+                deger: "",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Dijital dünyada bir tıkla yayılan bilgilerin ardındaki gerçeği arayan gençlerin tempolu serüveni.",
+                youtubeId: ""
+            },
+
+            // --- 9. DERSLERE GÖRE: GÖRSEL SANATLAR ---
+            {
+                id: 42,
+                title: "Mekanik Mucizeler Dükkanı",
+                author: "",
+                ders: "Görsel Sanatlar",
+                deger: "",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Tasarım, hayal gücü ve incelikli el sanatlarının birleştiği gizemli bir dükkânda sırlarla dolu bir hikâye.",
+                youtubeId: ""
+            },
+            {
+                id: 43,
+                title: "Renklere Dost Bir Aile",
+                author: "",
+                ders: "Görsel Sanatlar",
+                deger: "",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Sanatın ve renklerin bir ailenin dünyasına nasıl neşe ve bakış açısı kattığını anlatan sıcak bir eser.",
+                youtubeId: ""
+            },
+            {
+                id: 44,
+                title: "Dikkat Sanat Çıkabilir",
+                author: "",
+                ders: "Görsel Sanatlar",
+                deger: "",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Sanat tarihinin en ünlü eserlerine ve sanatçılarına eğlenceli, şaşırtıcı bir pencereden bakmaya hazır mısın?",
+                youtubeId: ""
+            },
+
+            // --- 10. DERSLERE GÖRE: FELSEFE ---
+            {
+                id: 45,
+                title: "Filozoflar Ne Yapar?",
+                author: "",
+                ders: "Felsefe",
+                deger: "",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Büyük sorular sormaktan korkmayan düşünürlerin dünyasına anlaşılır ve merak uyandıran bir giriş.",
+                youtubeId: ""
+            },
+            {
+                id: 46,
+                title: "Sofie'nin Dünyası",
+                author: "Jostein Gaarder",
+                ders: "Felsefe",
+                deger: "",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Posta kutusuna gelen 'Kimsin?' sorusuyla Sofie, felsefe tarihinin en gizemli yolculuğuna çıkar.",
+                youtubeId: ""
+            },
+            {
+                id: 47,
+                title: "Çocuklar İçin Felsefe Serisi",
+                author: "",
+                ders: "Felsefe",
+                deger: "",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Özgürlük, adalet, mutluluk ve dostluk gibi kavramları genç okurlarla birlikte sorgulayan düşündürücü bir seri.",
+                youtubeId: ""
+            },
+
+            // --- 11. DERSLERE GÖRE: TÜRKÇE ---
+            {
+                id: 48,
+                title: "Sözcüklerin Kamera Arkası",
+                author: "",
+                ders: "Türkçe",
+                deger: "",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Her gün kullandığımız kelimelerin gizli geçmişine ve şaşırtıcı hikâyelerine keyifli bir yolculuk.",
+                youtubeId: ""
+            },
+            {
+                id: 49,
+                title: "Kelime Hamurları",
+                author: "",
+                ders: "Türkçe",
+                deger: "",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Sözcüklerle oyun oynayarak dilin yaratıcı gücünü ve anlatım zenginliğini keşfeden özgün bir kitap.",
+                youtubeId: ""
+            },
+            {
+                id: 50,
+                title: "Türkçenin Üç Beyi",
+                author: "",
+                ders: "Türkçe",
+                deger: "",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Dilimizin temel taşlarını atan büyük öncülerin izinde, Türkçemizin derinliğini tanıtan bir eser.",
+                youtubeId: ""
+            },
+            {
+                id: 51,
+                title: "Orhun Yazıtları",
+                author: "",
+                ders: "Türkçe",
+                deger: "",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Türk dilinin ve tarihinin taşa kazınmış en eski seslenişini bugünün genç okurlarıyla buluşturan bir miras.",
+                youtubeId: ""
+            },
+            {
+                id: 52,
+                title: "Salyangoz Avcısı",
+                author: "",
+                ders: "Türkçe",
+                deger: "",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Küçük ayrıntılarda gizlenen büyük keşifleri ve çocukluk merakını işleyen akıcı bir anlatı.",
+                youtubeId: ""
+            },
+            {
+                id: 53,
+                title: "Cezve",
+                author: "",
+                ders: "Türkçe",
+                deger: "",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Kültürümüzün sıcak izlerini ve samimi insan hikâyelerini incelikli bir dille buluşturan bir eser.",
+                youtubeId: ""
+            },
+
+            // --- 12. MAARİF DEĞERLERİ (EK BENZERSİZ KİTAPLAR) ---
+            {
+                id: 54,
+                title: "İskender",
+                author: "Ferdinand von Schirach",
+                ders: "",
+                deger: "Ahlaklı",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Adalet, vicdan ve doğru karar verebilmenin sorumluluğu üzerine derinlemesine düşündüren güçlü bir anlatı.",
+                youtubeId: ""
+            },
+            {
+                id: 55,
+                title: "Küçük Prens",
+                author: "Antoine de Saint-Exupéry",
+                ders: "",
+                deger: "Bilge",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Başka bir gezegenden gelen küçük bir prensin gözünden dostluk, sevgi ve hayatın asıl anlamı.",
+                youtubeId: ""
+            },
+            {
+                id: 56,
+                title: "Gece Kütüphanecisi",
+                author: "",
+                ders: "",
+                deger: "Bilge",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Karanlık çöktüğünde kapılarını açan gizemli bir kütüphanede kitapların sakladığı sırlar canlanıyor.",
+                youtubeId: ""
+            },
+            {
+                id: 57,
+                title: "Momo",
+                author: "Michael Ende",
+                ders: "",
+                deger: "Bilge",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "İnsanların zamanını çalan duman adamlara karşı, kalpten dinlemeyi bilen küçük Momo'nun büyülü mücadelesi.",
+                youtubeId: ""
+            },
+            {
+                id: 58,
+                title: "Yalnız",
+                author: "Megan E. Freeman",
+                ders: "",
+                deger: "Cesaretli",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Bir sabah uyandığında tüm kasabanın boşaltıldığını fark eden Maddie, tek başına hayatta kalmak zorundadır.",
+                youtubeId: ""
+            },
+            {
+                id: 59,
+                title: "Kalpsizler",
+                author: "",
+                ders: "",
+                deger: "Cesaretli",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Duyguların ve cesaretin sınandığı zorlu bir dünyada kendi yolunu bulmaya çalışan gençlerin serüveni.",
+                youtubeId: ""
+            },
+            {
+                id: 60,
+                title: "Savaş Atı",
+                author: "Michael Morpurgo",
+                ders: "",
+                deger: "Cesaretli",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Savaşın ortasında birbirinden koparılan Joey ile Albert'in sadakat, umut ve cesaret dolu dokunaklı hikâyesi.",
+                youtubeId: ""
+            },
+            {
+                id: 61,
+                title: "Hayal Orkestrası",
+                author: "",
+                ders: "",
+                deger: "Estetik",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Sanatın ve hayal gücünün birleştirici ritmiyle umutlarını yeniden yeşerten çocukların hikâyesi.",
+                youtubeId: ""
+            },
+            {
+                id: 62,
+                title: "Martı Jonathan Livingston",
+                author: "Richard Bach",
+                ders: "",
+                deger: "İradeli",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Sadece karın doyurmak için değil, uçmanın sınırlarını aşmak için kanat çırpan kararlı bir martının öyküsü.",
+                youtubeId: ""
+            },
+            {
+                id: 63,
+                title: "Sadako ve Kâğıttan Bin Turna Kuşu",
+                author: "Eleanor Coerr",
+                ders: "",
+                deger: "İradeli",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Umuttan asla vazgeçmeden kâğıttan bin turna kuşu katlamaya çalışan Sadako'nun unutulmaz irade öyküsü.",
+                youtubeId: ""
+            },
+            {
+                id: 64,
+                title: "Zerdali",
+                author: "",
+                ders: "",
+                deger: "Merhametli",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Şefkat, empati ve canlılara duyulan sevginin kalpleri nasıl iyileştirdiğini anlatan duygu yüklü bir hikâye.",
+                youtubeId: ""
+            },
+            {
+                id: 65,
+                title: "Şeker Portakalı",
+                author: "José Mauro de Vasconcelos",
+                ders: "",
+                deger: "Merhametli",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Hayal gücü kocaman, yüreği sevgi dolu küçük Zeze'nin bir şeker portakalı fidanıyla kurduğu unutulmaz dostluk.",
+                youtubeId: ""
+            },
+            {
+                id: 66,
+                title: "Kiraz Ağacı ile Aramızdaki Mesafe",
+                author: "Paola Peretti",
+                ders: "",
+                deger: "Merhametli",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Görme yetisini yavaş yavaş kaybeden Mafalda'nın karanlığa karşı umutla ve sevgiyle tutunma hikâyesi.",
+                youtubeId: ""
+            },
+            {
+                id: 67,
+                title: "Kaygı Robotu",
+                author: "",
+                ders: "",
+                deger: "Sağlıklı",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Zihnimizdeki endişe seslerini tanımayı ve onlarla sağlıklı bir şekilde baş etmeyi öğreten eğlenceli bir anlatı.",
+                youtubeId: ""
+            },
+            {
+                id: 68,
+                title: "Şişko Patates",
+                author: "Sevim Ak",
+                ders: "",
+                deger: "Sağlıklı",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Kendini sevme, sağlıklı yaşam ve akran ilişkileri üzerine sıcacık, gülümseten bir büyüme hikâyesi.",
+                youtubeId: ""
+            },
+            {
+                id: 69,
+                title: "Çukurlar",
+                author: "Louis Sachar",
+                ders: "",
+                deger: "Sorgulayıcı",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Çölün ortasında her gün dev çukurlar kazmaya zorlanan Stanley, kumların altındaki büyük sırrı çözebilecek mi?",
+                youtubeId: ""
+            },
+            {
+                id: 70,
+                title: "Lo",
+                author: "",
+                ders: "",
+                deger: "Sorgulayıcı",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Görünenin ardındaki gerçeği merak eden ve doğru soruları sormaktan vazgeçmeyenler için gizemli bir serüven.",
+                youtubeId: ""
+            },
+            {
+                id: 71,
+                title: "Ünsüz Youtuber'ın Günlüğü",
+                author: "",
+                ders: "",
+                deger: "Üretken",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Dijital çağda sadece izleyici kalmayıp kendi özgün fikirlerini üretmeye çalışan bir gencin eğlenceli günlüğü.",
+                youtubeId: ""
+            },
+            {
+                id: 72,
+                title: "İlham Çobanı",
+                author: "",
+                ders: "",
+                deger: "Üretken",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Yaratıcı fikirlerin peşinden giden ve hayallerini gerçeğe dönüştürmek için çabalayanlara ilham veren bir öykü.",
+                youtubeId: ""
+            },
+            {
+                id: 73,
+                title: "Vatanın Kalbi",
+                author: "",
+                ders: "",
+                deger: "Vatansever",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Ülke sevgisini, fedakârlığı ve ortak geçmişimizin değerini yürekten hissettiren etkileyici bir eser.",
+                youtubeId: ""
+            },
+            {
+                id: 74,
+                title: "Nutuk",
+                author: "Mustafa Kemal Atatürk",
+                ders: "",
+                deger: "Vatansever",
+                audience: "Öğrenci",
+                featured: false,
+                hook: "Millî Mücadele'nin ve Cumhuriyet'in kuruluş destanını bizzat kurucusunun kaleminden okuma fırsatı.",
+                youtubeId: ""
+            },
+
+            // --- 13. AİLELERE YÖNELİK (audience: "Aile") ---
+            {
+                id: 75,
+                title: "Dijital Çocuk",
+                author: "",
+                ders: "",
+                deger: "",
+                audience: "Aile",
+                featured: false,
+                hook: "Ekran çağında çocuklarla sağlıklı dijital sınırlar kurmak ve bilinçli rehberlik etmek isteyen aileler için.",
+                youtubeId: ""
+            },
+            {
+                id: 76,
+                title: "Ergenlik Kapıyı Çarpınca",
+                author: "",
+                ders: "",
+                deger: "",
+                audience: "Aile",
+                featured: false,
+                hook: "Ergenlik dönemindeki değişimleri anlamak ve gençlerle güçlü bir iletişim köprüsü kurmak için pratik bir rehber.",
+                youtubeId: ""
+            },
+            {
+                id: 77,
+                title: "Geliştiren Anne-Baba",
+                author: "Doğan Cüceloğlu",
+                ders: "",
+                deger: "",
+                audience: "Aile",
+                featured: false,
+                hook: "Çocuğun özgüvenini, sorumluluk duygusunu ve yaşam sevincini besleyen sağlıklı ebeveynlik yaklaşımları.",
+                youtubeId: ""
+            },
+            {
+                id: 78,
+                title: "Korku Kültürü",
+                author: "Doğan Cüceloğlu",
+                ders: "",
+                deger: "",
+                audience: "Aile",
+                featured: false,
+                hook: "Korku yerine değerler ve saygı temelli bir aile ve toplum iletişimi kurmanın yollarını irdeleyen başucu eseri.",
+                youtubeId: ""
+            },
+            {
+                id: 79,
+                title: "Bütün Beyinli Çocuk",
+                author: "Daniel J. Siegel & Tina Payne Bryson",
+                ders: "",
+                deger: "",
+                audience: "Aile",
+                featured: false,
+                hook: "Çocukların duygusal ve zihinsel gelişimini bilimsel temelli, uygulanabilir 12 stratejiyle destekleyen rehber.",
+                youtubeId: ""
+            },
+
+            // --- 14. ÖĞRETMENLERE YÖNELİK (audience: "Öğretmen") ---
+            {
+                id: 80,
+                title: "Öğretmen Olmak",
+                author: "Doğan Cüceloğlu & İrfan Erdoğan",
+                ders: "",
+                deger: "",
+                audience: "Öğretmen",
+                featured: false,
+                hook: "Bir cana dokunmanın anlamını, öğretmenlik mesleğinin ruhunu ve sınıf içi ilhamı anlatan samimi bir söyleşi.",
+                youtubeId: ""
+            },
+            {
+                id: 81,
+                title: "Küçük Ağaç'ın Eğitimi",
+                author: "Forrest Carter",
+                ders: "",
+                deger: "",
+                audience: "Öğretmen",
+                featured: false,
+                hook: "Doğayla uyum içinde öğrenmenin, sevginin ve bilgece rehberliğin izini süren duygu yüklü bir klasik.",
+                youtubeId: ""
+            },
+            {
+                id: 82,
+                title: "Cahil Hoca",
+                author: "Jacques Rancière",
+                ders: "",
+                deger: "",
+                audience: "Öğretmen",
+                featured: false,
+                hook: "Öğrenme özgürlüğü ve zihinlerin eşitliği üzerine eğitimcilere yepyeni bir bakış açısı sunan felsefi bir eser.",
+                youtubeId: ""
+            },
+            {
+                id: 83,
+                title: "Okulsuz Toplum",
+                author: "Ivan Illich",
+                ders: "",
+                deger: "",
+                audience: "Öğretmen",
+                featured: false,
+                hook: "Eğitimin sınırlarını, öğrenme ortamlarını ve okulun toplumsal rolünü cesurca tartışmaya açan klasik metin.",
+                youtubeId: ""
+            },
+            {
+                id: 84,
+                title: "Kırmızı Kod Serisi",
+                author: "",
+                ders: "",
+                deger: "",
+                audience: "Öğretmen",
+                featured: false,
+                hook: "Eğitimciler için sınıf yönetimi, öğrenci psikolojisi ve güncel pedagojik yaklaşımlar üzerine düşündürücü bir seri.",
+                youtubeId: ""
+            }
+        ];
+
+        /* =========================================================================
+           2. FİLTRE LİSTELERİ VE DURUM (STATE)
+           ========================================================================= */
+        const SUBJECTS = [
+            "Tümü", "Matematik", "Sosyal Bilgiler", "Fen Bilimleri", "Din Kültürü",
+            "İngilizce", "Müzik", "Bilişim", "Görsel Sanatlar", "Felsefe", "Türkçe"
+        ];
+
+        const MAARIF_VALUES = [
+            "Tümü", "Ahlaklı", "Bilge", "Cesaretli", "Estetik", "İradeli",
+            "Merhametli", "Sağlıklı", "Sorgulayıcı", "Üretken", "Vatansever"
+        ];
+
+        const STORAGE_KEY = "dijitalden_sahneye_kutuphane_talepleri_v3";
+
+        const state = {
+            activeTab: "featured", // featured | subjects | values | aile | ogretmen | requests
+            selectedSubject: "Tümü",
+            selectedValue: "Tümü",
+            searchQuery: "",
+            requests: loadRequests(),
+            activeModalBookId: null
+        };
+
+        function loadRequests() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? JSON.parse(raw) : {};
+            } catch (err) {
+                return {};
+            }
+        }
+
+        function saveRequests() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state.requests));
+            } catch (err) {
+                // Depolama kısıtı durumunda sessizce geç
+            }
+        }
+
+        function getTotalRequestCount() {
+            return Object.values(state.requests).reduce((sum, val) => sum + (Number(val) || 0), 0);
+        }
+
+        // Türkçe duyarlı küçük harf dönüştürme (İ/i, I/ı, Ş, Ğ, Ü, Ö, Ç)
+        function normalizeTR(text) {
+            return (text || "").toLocaleLowerCase("tr-TR").trim();
+        }
+
+        /* =========================================================================
+           3. DOM REFERANSLARI
+           ========================================================================= */
+        const headerTotalBooks = document.getElementById("headerTotalBooks");
+        const searchInput = document.getElementById("searchInput");
+        const clearSearchBtn = document.getElementById("clearSearchBtn");
+        const tabButtons = document.querySelectorAll(".tab-btn");
+        const tabRequestsBadge = document.getElementById("tabRequestsBadge");
+        const subFilterContainer = document.getElementById("subFilterContainer");
+        const sectionHeading = document.getElementById("sectionHeading");
+        const sectionDescription = document.getElementById("sectionDescription");
+        const resultCountBadge = document.getElementById("resultCountBadge");
+        const cardsGrid = document.getElementById("cardsGrid");
+        const requestsBoardSection = document.getElementById("requestsBoardSection");
+        const requestsListContainer = document.getElementById("requestsListContainer");
+        const copyRequestsBtn = document.getElementById("copyRequestsBtn");
+        const clearRequestsBtn = document.getElementById("clearRequestsBtn");
+        const emptyState = document.getElementById("emptyState");
+
+        // Fragman Modalı
+        const trailerModal = document.getElementById("trailerModal");
+        const closeTrailerModalBtn = document.getElementById("closeTrailerModal");
+        const trailerModalMeta = document.getElementById("trailerModalMeta");
+        const trailerModalTitle = document.getElementById("trailerModalTitle");
+        const trailerPlayerContainer = document.getElementById("trailerPlayerContainer");
+        const trailerModalBadges = document.getElementById("trailerModalBadges");
+        const trailerModalRequestBtn = document.getElementById("trailerModalRequestBtn");
+        const toastContainer = document.getElementById("toastContainer");
+
+        /* =========================================================================
+           4. TOAST BİLDİRİMİ
+           ========================================================================= */
+        function showToast(message, type = "success") {
+            const toast = document.createElement("div");
+            const bgClass = type === "info" ? "bg-slate-800 text-white" : "bg-[#1e293b] text-white border border-amber-500/40";
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5 transition-all duration-300 translate-y-2 opacity-0 ${bgClass}`;
+            toast.innerHTML = `
+                <svg class="w-4 h-4 shrink-0 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                </svg>
+                <span>${message}</span>
+            `;
+            toastContainer.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.remove("translate-y-2", "opacity-0"));
+            setTimeout(() => {
+                toast.classList.add("translate-y-2", "opacity-0");
+                setTimeout(() => toast.remove(), 300);
+            }, 2400);
+        }
+
+        /* =========================================================================
+           5. KÜTÜPHANE TALEBİ SİSTEMİ
+           ========================================================================= */
+        function requestBook(bookId) {
+            const book = BOOKS.find(b => b.id === bookId);
+            if (!book) return;
+
+            state.requests[bookId] = (state.requests[bookId] || 0) + 1;
+            saveRequests();
+            updateRequestBadges();
+            renderView();
+            if (state.activeModalBookId === bookId) {
+                updateTrailerModalRequestButton(bookId);
+            }
+            showToast(`"${book.title}" kütüphane taleplerine eklendi!`, "success");
+        }
+
+        function removeBookRequest(bookId) {
+            const book = BOOKS.find(b => b.id === bookId);
+            if (!book) return;
+            delete state.requests[bookId];
+            saveRequests();
+            updateRequestBadges();
+            renderView();
+            showToast(`"${book.title}" talep listesinden çıkarıldı.`, "info");
+        }
+
+        function updateRequestBadges() {
+            tabRequestsBadge.textContent = getTotalRequestCount();
+        }
+
+        function renderRequestsBoard() {
+            const requestedBooks = BOOKS
+                .filter(b => (state.requests[b.id] || 0) > 0)
+                .map(b => ({ ...b, count: state.requests[b.id] }))
+                .sort((a, b) => b.count - a.count || a.title.localeCompare(b.title, "tr"));
+
+            resultCountBadge.textContent = `${requestedBooks.length} kitap • ${getTotalRequestCount()} talep`;
+
+            if (requestedBooks.length === 0) {
+                requestsListContainer.innerHTML = `
+                    <div class="text-center py-10 px-4 rounded-xl bg-[#faf8f5] border border-dashed border-slate-300">
+                        <p class="text-base font-bold text-slate-700">Henüz kütüphane talebi eklenmedi.</p>
+                        <p class="text-sm text-slate-500 mt-1">Diğer sekmelerdeki kitap kartlarında bulunan "❤️ Kütüphaneye Talep Et" butonuna tıklayarak oy verebilirsiniz.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            requestsListContainer.innerHTML = requestedBooks.map((book, idx) => `
+                <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 p-4 rounded-xl bg-[#faf8f5] border border-slate-200/90 hover:border-amber-300 transition">
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <span class="w-9 h-9 rounded-xl ${idx === 0 ? "bg-amber-500 text-white" : idx === 1 ? "bg-slate-700 text-white" : idx === 2 ? "bg-amber-700 text-white" : "bg-slate-200 text-slate-700"} text-sm font-extrabold flex items-center justify-center shrink-0">
+                            ${idx + 1}
+                        </span>
+                        <div class="min-w-0">
+                            <p class="text-sm sm:text-base font-bold text-slate-800 truncate">${book.title}</p>
+                            <p class="text-xs sm:text-sm text-slate-500 truncate">
+                                ${book.author ? book.author : "Çeşitli / Seri"}${book.ders ? " • " + book.ders : ""}${book.deger ? " • " + book.deger : ""}
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0 ml-auto">
+                        <span class="px-3 py-1.5 rounded-lg bg-amber-100 text-amber-900 text-xs sm:text-sm font-extrabold">
+                            ❤️ ${book.count} talep
+                        </span>
+                        <button type="button" onclick="removeBookRequest(${book.id})"
+                            class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-red-600 hover:bg-red-50 transition">
+                            Kaldır
+                        </button>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        function copyRequestsList() {
+            const requestedBooks = BOOKS
+                .filter(b => (state.requests[b.id] || 0) > 0)
+                .map(b => ({ ...b, count: state.requests[b.id] }))
+                .sort((a, b) => b.count - a.count || a.title.localeCompare(b.title, "tr"));
+
+            if (requestedBooks.length === 0) {
+                showToast("Kopyalanacak talep bulunmuyor.", "info");
+                return;
+            }
+
+            const lines = requestedBooks.map((b, i) =>
+                `${i + 1}. ${b.title}${b.author ? " (" + b.author + ")" : ""} — ${b.count} talep`
+            );
+            const textToCopy = "Ressam Osman Hamdi Bey Ortaokulu — Okul Kütüphanesi Kitap Talep Listesi:\n" + lines.join("\n");
+
+            const tempArea = document.createElement("textarea");
+            tempArea.value = textToCopy;
+            tempArea.setAttribute("readonly", "");
+            tempArea.style.position = "fixed";
+            tempArea.style.left = "-9999px";
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            try {
+                document.execCommand("copy");
+                showToast("Talep listesi panoya kopyalandı!", "success");
+            } catch (err) {
+                showToast("Liste kopyalanamadı.", "info");
+            }
+            document.body.removeChild(tempArea);
+        }
+
+        /* =========================================================================
+           6. 16:9 YOUTUBE FRAGMAN MODALI
+           ========================================================================= */
+        function openTrailerModal(bookId) {
+            const book = BOOKS.find(b => b.id === bookId);
+            if (!book) return;
+
+            state.activeModalBookId = bookId;
+
+            const metaParts = [];
+            if (book.featured) metaParts.push("Öne Çıkan Fragman");
+            if (book.ders) metaParts.push(book.ders);
+            if (book.deger) metaParts.push(`${book.deger} Değeri`);
+            if (book.audience === "Aile") metaParts.push("Ailelere Yönelik");
+            if (book.audience === "Öğretmen") metaParts.push("Öğretmenlere Yönelik");
+
+            trailerModalMeta.textContent = metaParts.join(" • ") || "Kitap Seçkisi";
+            trailerModalTitle.textContent = book.author ? `${book.title} — ${book.author}` : book.title;
+
+            // Rozetler
+            const badges = [];
+            if (book.featured) {
+                badges.push(`<span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-xs font-bold">🎬 Öne Çıkan Fragman</span>`);
+            }
+            if (book.ders) {
+                badges.push(`<span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold">📚 ${book.ders}</span>`);
+            }
+            if (book.deger) {
+                badges.push(`<span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 border border-amber-200 text-xs font-semibold">🌟 ${book.deger}</span>`);
+            }
+            if (book.audience === "Aile") {
+                badges.push(`<span class="px-2.5 py-1 rounded-lg bg-orange-50 text-orange-900 border border-orange-200 text-xs font-semibold">👨‍👩‍👧 Ailelere Yönelik</span>`);
+            }
+            if (book.audience === "Öğretmen") {
+                badges.push(`<span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-900 border border-indigo-200 text-xs font-semibold">👩‍🏫 Öğretmenlere Yönelik</span>`);
+            }
+            trailerModalBadges.innerHTML = badges.join("");
+
+            // YouTube oynatıcı veya hazırlık mesajı
+            if (book.youtubeId && book.youtubeId.trim() !== "") {
+                trailerPlayerContainer.innerHTML = `
+                    <iframe class="w-full h-full"
+                        src="https://www.youtube.com/embed/${book.youtubeId.trim()}?rel=0&autoplay=1"
+                        title="${book.title} Yapay Zekâ Fragmanı"
+                        frameborder="0"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowfullscreen>
+                    </iframe>
+                `;
+            } else {
+                trailerPlayerContainer.innerHTML = `
+                    <div class="w-full h-full bg-gradient-to-br from-[#1e293b] via-[#263547] to-[#334155] p-6 sm:p-8 flex flex-col items-center justify-center text-center text-white">
+                        <div class="w-16 h-16 rounded-2xl bg-amber-500/20 border border-amber-400/30 flex items-center justify-center mb-4 shadow-lg">
+                            <svg class="w-8 h-8 text-amber-300" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M8 5v14l11-7z"/>
+                            </svg>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-200 text-xs font-bold tracking-wide uppercase mb-2">
+                            Yapay Zekâ Fragmanı Yakında Eklenecek
+                        </span>
+                        <h4 class="text-lg sm:text-xl font-extrabold max-w-md">${book.title}</h4>
+                        <p class="text-sm sm:text-base text-slate-200 mt-2.5 max-w-lg leading-relaxed">
+                            "${book.hook}"
+                        </p>
+                    </div>
+                `;
+            }
+
+            updateTrailerModalRequestButton(bookId);
+            trailerModal.classList.remove("hidden");
+            document.body.style.overflow = "hidden";
+        }
+
+        function updateTrailerModalRequestButton(bookId) {
+            const count = state.requests[bookId] || 0;
+            trailerModalRequestBtn.className = "px-4 py-2.5 rounded-xl font-semibold text-sm transition flex items-center gap-2 shrink-0 bg-amber-600 hover:bg-amber-700 text-white shadow-sm";
+            trailerModalRequestBtn.innerHTML = `
+                <span>❤️ Kütüphaneye Talep Et ${count > 0 ? "(" + count + ")" : ""}</span>
+            `;
+            trailerModalRequestBtn.onclick = () => requestBook(bookId);
+        }
+
+        function closeTrailerModal() {
+            trailerModal.classList.add("hidden");
+            trailerPlayerContainer.innerHTML = "";
+            state.activeModalBookId = null;
+            document.body.style.overflow = "";
+        }
+
+        /* =========================================================================
+           7. SEKMELER, ALT FİLTRELER VE KART ÇİZİMİ
+           ========================================================================= */
+        function renderTabs() {
+            tabButtons.forEach(btn => {
+                const isActive = btn.dataset.tab === state.activeTab;
+                if (isActive) {
+                    btn.className = "tab-btn px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl text-sm sm:text-base font-semibold transition bg-[#1e293b] text-white shadow-md inline-flex items-center gap-2";
+                } else {
+                    btn.className = "tab-btn px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl text-sm sm:text-base font-semibold transition bg-white text-slate-700 border border-slate-200 hover:border-amber-500 hover:text-amber-800 inline-flex items-center gap-2";
+                }
+            });
+        }
+
+        function renderSubFilters() {
+            const q = normalizeTR(state.searchQuery);
+            if (q) {
+                subFilterContainer.classList.add("hidden");
+                subFilterContainer.innerHTML = "";
+                return;
+            }
+
+            if (state.activeTab === "subjects") {
+                subFilterContainer.classList.remove("hidden");
+                subFilterContainer.innerHTML = SUBJECTS.map(sub => {
+                    const active = state.selectedSubject === sub;
+                    return `
+                        <button type="button" data-sub="${sub}"
+                            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition ${
+                                active
+                                    ? "bg-amber-600 text-white shadow-sm"
+                                    : "bg-white text-slate-700 border border-slate-200 hover:border-amber-400 hover:text-amber-800"
+                            }">
+                            ${sub}
+                        </button>
+                    `;
+                }).join("");
+
+                subFilterContainer.querySelectorAll("[data-sub]").forEach(btn => {
+                    btn.addEventListener("click", () => {
+                        state.selectedSubject = btn.dataset.sub;
+                        renderSubFilters();
+                        renderView();
+                    });
+                });
+            } else if (state.activeTab === "values") {
+                subFilterContainer.classList.remove("hidden");
+                subFilterContainer.innerHTML = MAARIF_VALUES.map(val => {
+                    const active = state.selectedValue === val;
+                    return `
+                        <button type="button" data-val="${val}"
+                            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition ${
+                                active
+                                    ? "bg-amber-600 text-white shadow-sm"
+                                    : "bg-white text-slate-700 border border-slate-200 hover:border-amber-400 hover:text-amber-800"
+                            }">
+                            ${val}
+                        </button>
+                    `;
+                }).join("");
+
+                subFilterContainer.querySelectorAll("[data-val]").forEach(btn => {
+                    btn.addEventListener("click", () => {
+                        state.selectedValue = btn.dataset.val;
+                        renderSubFilters();
+                        renderView();
+                    });
+                });
+            } else {
+                subFilterContainer.classList.add("hidden");
+                subFilterContainer.innerHTML = "";
+            }
+        }
+
+        function getFilteredBooks() {
+            const q = normalizeTR(state.searchQuery);
+
+            if (q) {
+                return BOOKS.filter(book => {
+                    const haystack = normalizeTR(
+                        `${book.title} ${book.author} ${book.ders} ${book.deger} ${book.audience} ${book.hook}`
+                    );
+                    return haystack.includes(q);
+                });
+            }
+
+            return BOOKS.filter(book => {
+                if (state.activeTab === "featured") return book.featured;
+                if (state.activeTab === "subjects") {
+                    if (!book.ders) return false;
+                    return state.selectedSubject === "Tümü" || book.ders === state.selectedSubject;
+                }
+                if (state.activeTab === "values") {
+                    if (!book.deger) return false;
+                    return state.selectedValue === "Tümü" || book.deger === state.selectedValue;
+                }
+                if (state.activeTab === "aile") return book.audience === "Aile";
+                if (state.activeTab === "ogretmen") return book.audience === "Öğretmen";
+                return true;
+            });
+        }
+
+        function getCardAccent(book) {
+            if (book.featured) return "from-[#1e293b] to-[#334155]";
+            if (book.audience === "Aile") return "from-amber-700 to-orange-800";
+            if (book.audience === "Öğretmen") return "from-indigo-800 to-slate-900";
+            return "from-slate-700 to-slate-800";
+        }
+
+        function renderView() {
+            const q = normalizeTR(state.searchQuery);
+
+            // Kütüphane Talepleri sekmesi aktifse ve arama yoksa liderlik tablosunu göster
+            if (!q && state.activeTab === "requests") {
+                sectionHeading.textContent = "🏛️ Kütüphane Talepleri";
+                sectionDescription.textContent = "Öğrenci ve ziyaretçilerin okul kütüphanesi için en çok talep ettiği kitaplar.";
+                cardsGrid.classList.add("hidden");
+                emptyState.classList.add("hidden");
+                requestsBoardSection.classList.remove("hidden");
+                renderRequestsBoard();
+                return;
+            }
+
+            requestsBoardSection.classList.add("hidden");
+            cardsGrid.classList.remove("hidden");
+
+            // Başlık ve açıklama
+            if (q) {
+                sectionHeading.textContent = `"${state.searchQuery.trim()}" için Arama Sonuçları`;
+                sectionDescription.textContent = `Tüm ${BOOKS.length} kitaplık havuzda kitap adı, yazar, ders ve Maarif değeri eşleşmeleri.`;
+            } else if (state.activeTab === "featured") {
+                sectionHeading.textContent = "🎬 Öne Çıkan 6 Yapay Zekâ Fragmanı";
+                sectionDescription.textContent = "Sınıf içi karşılaştırma uygulamasında yapay zekâ fragmanı hazırlanan 6 öne çıkan eser.";
+            } else if (state.activeTab === "subjects") {
+                sectionHeading.textContent = state.selectedSubject === "Tümü"
+                    ? "📚 Derslere Göre Kitap Seçkisi"
+                    : `📚 ${state.selectedSubject} Dersi Kitapları`;
+                sectionDescription.textContent = "Okuma kültürünü tüm ders disiplinleriyle buluşturan kitaplar.";
+            } else if (state.activeTab === "values") {
+                sectionHeading.textContent = state.selectedValue === "Tümü"
+                    ? "🌟 Türkiye Yüzyılı Maarif Modeli Değerleri"
+                    : `🌟 ${state.selectedValue} Değeri Kitapları`;
+                sectionDescription.textContent = "Maarif Modeli'nin 10 temel değeriyle eşleştirilmiş kitaplar.";
+            } else if (state.activeTab === "aile") {
+                sectionHeading.textContent = "👨‍👩‍👧 Ailelere Yönelik Kitaplar";
+                sectionDescription.textContent = "Veliler için önerilen rehberlik ve ebeveynlik kitapları.";
+            } else if (state.activeTab === "ogretmen") {
+                sectionHeading.textContent = "👩‍🏫 Öğretmenlere Yönelik Kitaplar";
+                sectionDescription.textContent = "Eğitimciler için önerilen mesleki gelişim ve eğitim felsefesi eserleri.";
+            }
+
+            const books = getFilteredBooks();
+            resultCountBadge.textContent = `${books.length} kitap`;
+
+            if (books.length === 0) {
+                cardsGrid.innerHTML = "";
+                emptyState.classList.remove("hidden");
+                return;
+            }
+
+            emptyState.classList.add("hidden");
+
+            cardsGrid.innerHTML = books.map(book => {
+                const reqCount = state.requests[book.id] || 0;
+                const accent = getCardAccent(book);
+                const authorLabel = book.author ? book.author : "Çeşitli / Seri";
+
+                return `
+                    <article class="bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition duration-200 overflow-hidden flex flex-col">
+                        <!-- Üst Şerit -->
+                        <div class="p-5 bg-gradient-to-br ${accent} text-white">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                                ${book.featured
+                                    ? `<span class="px-2.5 py-1 rounded-full bg-amber-400 text-slate-900 text-xs font-extrabold">🎬 Öne Çıkan Fragman</span>`
+                                    : book.audience === "Aile"
+                                        ? `<span class="px-2.5 py-1 rounded-lg bg-white/15 text-amber-100 text-xs font-semibold">👨‍👩‍👧 Ailelere Yönelik</span>`
+                                        : book.audience === "Öğretmen"
+                                            ? `<span class="px-2.5 py-1 rounded-lg bg-white/15 text-indigo-100 text-xs font-semibold">👩‍🏫 Öğretmenlere Yönelik</span>`
+                                            : `<span class="px-2.5 py-1 rounded-lg bg-white/15 text-amber-100 text-xs font-semibold">📖 Okuma Seçkisi</span>`
+                                }
+                                ${book.deger
+                                    ? `<span class="px-2.5 py-1 rounded-lg bg-black/25 text-amber-200 text-xs font-semibold">🌟 ${book.deger}</span>`
+                                    : ""
+                                }
+                            </div>
+                            <h3 class="text-lg sm:text-xl font-extrabold leading-snug text-white">${book.title}</h3>
+                            <p class="text-xs sm:text-sm text-white/80 font-medium mt-1">${authorLabel}</p>
+                        </div>
+
+                        <!-- Kart Gövde -->
+                        <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+                            <div class="space-y-3">
+                                <!-- Ders ve Değer Rozetleri -->
+                                <div class="flex flex-wrap gap-1.5">
+                                    ${book.ders ? `
+                                        <span class="px-2.5 py-1 rounded-lg bg-[#faf8f5] border border-slate-200 text-slate-700 text-xs font-semibold">📚 ${book.ders}</span>
+                                    ` : ""}
+                                    ${book.deger ? `
+                                        <span class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200/80 text-amber-900 text-xs font-semibold">🌟 ${book.deger}</span>
+                                    ` : ""}
+                                    ${book.audience === "Aile" ? `
+                                        <span class="px-2.5 py-1 rounded-lg bg-orange-50 border border-orange-200 text-orange-900 text-xs font-semibold">Aile Seçkisi</span>
+                                    ` : ""}
+                                    ${book.audience === "Öğretmen" ? `
+                                        <span class="px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-900 text-xs font-semibold">Öğretmen Seçkisi</span>
+                                    ` : ""}
+                                </div>
+
+                                <!-- Spoiler İçermeyen Kısa Tanıtım (Hook) -->
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    ${book.hook}
+                                </p>
+                            </div>
+
+                            <!-- Etkileşim Butonları -->
+                            <div class="pt-3 border-t border-slate-100 flex flex-col gap-2.5">
+                                <button type="button" onclick="openTrailerModal(${book.id})"
+                                    class="w-full py-2.5 px-4 rounded-xl bg-[#1e293b] hover:bg-slate-800 active:scale-[0.99] text-white font-semibold text-sm sm:text-base transition flex items-center justify-center gap-2 shadow-sm">
+                                    <span>🎬 Fragmanı İzle</span>
+                                </button>
+
+                                <button type="button" onclick="requestBook(${book.id})"
+                                    class="w-full py-2.5 px-4 rounded-xl font-semibold text-sm sm:text-base transition flex items-center justify-center gap-2 ${
+                                        reqCount > 0
+                                            ? "bg-amber-100 text-amber-900 border border-amber-300 hover:bg-amber-200"
+                                            : "bg-[#faf8f5] text-slate-700 border border-slate-200 hover:border-amber-400 hover:text-amber-800"
+                                    }">
+                                    <span>❤️ Kütüphaneye Talep Et ${reqCount > 0 ? "(" + reqCount + ")" : ""}</span>
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join("");
+        }
+
+        /* =========================================================================
+           8. OLAY DİNLEYİCİLERİ VE BAŞLATMA
+           ========================================================================= */
+        tabButtons.forEach(btn => {
+            btn.addEventListener("click", () => {
+                state.activeTab = btn.dataset.tab;
+                state.searchQuery = "";
+                searchInput.value = "";
+                clearSearchBtn.classList.add("hidden");
+                renderTabs();
+                renderSubFilters();
+                renderView();
+            });
+        });
+
+        searchInput.addEventListener("input", (e) => {
+            state.searchQuery = e.target.value;
+            clearSearchBtn.classList.toggle("hidden", !state.searchQuery);
+            renderSubFilters();
+            renderView();
+        });
+
+        clearSearchBtn.addEventListener("click", () => {
+            state.searchQuery = "";
+            searchInput.value = "";
+            clearSearchBtn.classList.add("hidden");
+            renderSubFilters();
+            renderView();
+            searchInput.focus();
+        });
+
+        closeTrailerModalBtn.addEventListener("click", closeTrailerModal);
+        trailerModal.addEventListener("click", (e) => {
+            if (e.target === trailerModal) closeTrailerModal();
+        });
+
+        copyRequestsBtn.addEventListener("click", copyRequestsList);
+
+        clearRequestsBtn.addEventListener("click", () => {
+            state.requests = {};
+            saveRequests();
+            updateRequestBadges();
+            renderView();
+            showToast("Kütüphane talepleri sıfırlandı.", "info");
+        });
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && !trailerModal.classList.contains("hidden")) {
+                closeTrailerModal();
+            }
+        });
+
+        // İlk açılış
+        headerTotalBooks.textContent = BOOKS.length;
+        updateRequestBadges();
+        renderTabs();
+        renderSubFilters();
+        renderView();
+    </script>
+</body>
+</html>
