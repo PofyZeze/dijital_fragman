@@ -49,6 +49,56 @@
         .animate-modal {
             animation: modalPop 0.2s ease-out forwards;
         }
+        /* Yazdırma (A4 PDF) Kuralları: Sadece doldurulan çalışma sayfasını ve arka plan çerçevesini yazdır */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 0;
+            }
+            body * {
+                visibility: hidden !important;
+            }
+            #worksheetPrintArea,
+            #worksheetPrintArea * {
+                visibility: visible !important;
+            }
+            #worksheetModal {
+                position: absolute !important;
+                inset: 0 !important;
+                padding: 0 !important;
+                background: transparent !important;
+                display: block !important;
+                overflow: visible !important;
+            }
+            #worksheetModalDialog {
+                max-width: none !important;
+                max-height: none !important;
+                width: 210mm !important;
+                min-height: 297mm !important;
+                border: none !important;
+                border-radius: 0 !important;
+                box-shadow: none !important;
+                overflow: visible !important;
+            }
+            #worksheetPrintArea {
+                position: relative !important;
+                width: 210mm !important;
+                min-height: 297mm !important;
+                padding: 20mm 18mm !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                background-size: 100% 100% !important;
+                background-repeat: no-repeat !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            #worksheetPrintArea input,
+            #worksheetPrintArea textarea {
+                border-color: #cbd5e1 !important;
+                background-color: rgba(255, 255, 255, 0.92) !important;
+            }
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-amber-100 selection:text-amber-900">
@@ -145,6 +195,9 @@
                 <span>🏛️ Kütüphane Talepleri</span>
                 <span id="tabRequestsBadge" class="inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 rounded-full bg-amber-600 text-white text-xs font-extrabold">0</span>
             </button>
+            <button type="button" data-tab="workshop" class="tab-btn px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl text-sm sm:text-base font-semibold transition inline-flex items-center gap-2">
+                <span>🎨 Okuma Atölyesi</span>
+            </button>
         </nav>
 
         <!-- Alt Filtre Çipleri (Dersler veya Maarif Değerleri seçildiğinde görünür) -->
@@ -186,6 +239,11 @@
                 </div>
             </div>
             <div id="requestsListContainer" class="p-5 sm:p-6 space-y-3"></div>
+        </section>
+
+        <!-- Okuma Atölyesi 6 Kart Izgarası -->
+        <section id="workshopSection" class="hidden">
+            <div id="workshopGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
         </section>
 
         <!-- Boş Sonuç Durumu -->
@@ -241,6 +299,72 @@
                     <button id="trailerModalRequestBtn" type="button"
                         class="px-4 py-2.5 rounded-xl font-semibold text-sm transition flex items-center gap-2 shrink-0">
                     </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Etkileşimli Okuma Atölyesi Çalışma Sayfası Modalı -->
+    <div id="worksheetModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-900/75 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="worksheetModalTitle">
+        <div id="worksheetModalDialog" class="animate-modal bg-white w-full max-w-4xl rounded-2xl shadow-2xl overflow-hidden border border-slate-200 max-h-[94vh] flex flex-col">
+            <!-- Üst Eylem Çubuğu (Yazdırırken gizlenir) -->
+            <div class="no-print px-4 sm:px-6 py-3.5 bg-[#1e293b] text-white flex flex-wrap items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-300">Etkileşimli Okuma Atölyesi</p>
+                    <h3 id="worksheetModalTitle" class="text-sm sm:text-lg font-bold truncate"></h3>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="printWorksheetBtn" type="button"
+                        class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs sm:text-sm transition shadow-sm">
+                        🖨️ Yazdır / PDF Kaydet
+                    </button>
+                    <button id="clearWorksheetBtn" type="button"
+                        class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs sm:text-sm transition">
+                        🧹 Temizle
+                    </button>
+                    <button id="closeWorksheetModalBtn" type="button"
+                        class="px-3 py-2 rounded-xl bg-red-500/80 hover:bg-red-600 text-white font-semibold text-xs sm:text-sm transition">
+                        Kapat
+                    </button>
+                </div>
+            </div>
+
+            <!-- Kaydırılabilir Çalışma Sayfası Alanı -->
+            <div class="overflow-y-auto flex-1 bg-slate-100 p-2 sm:p-5">
+                <div id="worksheetPrintArea"
+                    class="mx-auto max-w-3xl rounded-2xl shadow-lg bg-amber-50 p-6 sm:p-12 md:p-14 transition-all"
+                    style="background-size: 100% 100%; background-repeat: no-repeat; background-position: center;">
+                    <!-- Yarı Saydam Beyaz Yazma Kartı -->
+                    <div class="bg-white/92 backdrop-blur-[2px] rounded-2xl border border-amber-200/80 shadow-sm p-5 sm:p-7 space-y-5">
+                        <!-- Çalışma Sayfası Başlığı -->
+                        <div class="text-center border-b border-slate-200 pb-4">
+                            <span id="worksheetBadge" class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold uppercase tracking-wider mb-1.5"></span>
+                            <h4 id="worksheetInnerTitle" class="text-xl sm:text-2xl font-extrabold text-slate-800"></h4>
+                            <p id="worksheetInnerSubtitle" class="text-xs sm:text-sm text-slate-500 mt-1"></p>
+                        </div>
+
+                        <!-- Ortak Öğrenci Bilgi Satırı -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-[#faf8f5] p-3.5 rounded-xl border border-slate-200/80">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Ad Soyad</label>
+                                <input id="wsStudentName" type="text" placeholder="Adın ve soyadın..."
+                                    class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm text-slate-800 focus:border-amber-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Sınıf / Şube</label>
+                                <input id="wsStudentClass" type="text" placeholder="Örn: 7/A"
+                                    class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm text-slate-800 focus:border-amber-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Tarih</label>
+                                <input id="wsDate" type="date"
+                                    class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm text-slate-800 focus:border-amber-500 focus:outline-none">
+                            </div>
+                        </div>
+
+                        <!-- Atölyeye Özel Dinamik Alanlar -->
+                        <form id="worksheetDynamicFields" class="space-y-4" onsubmit="return false;"></form>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1247,15 +1371,79 @@
             "Merhametli", "Sağlıklı", "Sorgulayıcı", "Üretken", "Vatansever"
         ];
 
+        const WORKSHOPS = [
+            {
+                id: 1,
+                title: "Satır Arası Kahramanları: Ayraç Tasarımı",
+                badge: "Atölye 1 • Tasarım",
+                goal: "Okuduğun kitaptan en sevdiğin kahramanı seç, onun altın cümlesini ve sembolünü kendi ayracına dönüştür.",
+                poster: "atolye1.jpg",
+                bg: "arkaplan1.jpg",
+                icon: "🔖",
+                gradient: "from-amber-600 to-orange-700"
+            },
+            {
+                id: 2,
+                title: "Akrostiş Şiir",
+                badge: "Atölye 2 • Yaratıcı Yazma",
+                goal: "Kitabın ruhunu yansıtan kilit bir kelime belirle; her harfiyle kitaba özel dizeler yaz.",
+                poster: "atolye2.jpg",
+                bg: "arkaplan2.jpg",
+                icon: "✍️",
+                gradient: "from-teal-600 to-emerald-700"
+            },
+            {
+                id: 3,
+                title: "Arka Kapak Tasarımı",
+                badge: "Atölye 3 • Editörlük",
+                goal: "Spoiler vermeden merak uyandıran çarpıcı bir arka kapak özeti ve kanca cümlesi hazırla.",
+                poster: "atolye3.jpg",
+                bg: "arkaplan3.jpg",
+                icon: "📖",
+                gradient: "from-indigo-600 to-slate-800"
+            },
+            {
+                id: 4,
+                title: "Kelime Avcıları",
+                badge: "Atölye 4 • Söz Varlığı",
+                goal: "Kitapta dikkatini çeken 4 yeni kelimeyi avla; önce tahmin et, sonra sözlük anlamıyla kendi cümleni kur.",
+                poster: "atolye4.jpg",
+                bg: "arkaplan4.jpg",
+                icon: "🔎",
+                gradient: "from-rose-600 to-pink-700"
+            },
+            {
+                id: 5,
+                title: "Yazara Soru Yağmuru: Mikrofon Sende!",
+                badge: "Atölye 5 • Röportaj",
+                goal: "Genç bir gazeteci gibi kitabın yazarına yönelteceğin en merak uyandırıcı 5 röportaj sorusunu hazırla.",
+                poster: "atolye5.jpg",
+                bg: "arkaplan5.jpg",
+                icon: "🎤",
+                gradient: "from-sky-600 to-blue-800"
+            },
+            {
+                id: 6,
+                title: "Karakterime Tavsiye Mektubu",
+                badge: "Atölye 6 • Empati",
+                goal: "Hikâyedeki bir kahramanın yerine kendini koy ve ona yol gösterecek samimi bir tavsiye mektubu yaz.",
+                poster: "atolye6.jpg",
+                bg: "arkaplan6.jpg",
+                icon: "✉️",
+                gradient: "from-purple-600 to-indigo-700"
+            }
+        ];
+
         const STORAGE_KEY = "dijitalden_sahneye_kutuphane_talepleri_v4";
 
         const state = {
-            activeTab: "featured", // featured | subjects | values | aile | ogretmen | requests
+            activeTab: "featured", // featured | subjects | values | aile | ogretmen | requests | workshop
             selectedSubject: "Tümü",
             selectedValue: "Tümü",
             searchQuery: "",
             requests: loadRequests(),
-            activeModalBookId: null
+            activeModalBookId: null,
+            activeWorkshopId: null
         };
 
         function loadRequests() {
@@ -1301,6 +1489,8 @@
         const requestsListContainer = document.getElementById("requestsListContainer");
         const copyRequestsBtn = document.getElementById("copyRequestsBtn");
         const clearRequestsBtn = document.getElementById("clearRequestsBtn");
+        const workshopSection = document.getElementById("workshopSection");
+        const workshopGrid = document.getElementById("workshopGrid");
         const emptyState = document.getElementById("emptyState");
 
         // Fragman Modalı
@@ -1313,22 +1503,20 @@
         const trailerModalRequestBtn = document.getElementById("trailerModalRequestBtn");
         const toastContainer = document.getElementById("toastContainer");
 
-        /* =========================================================================
-           4. TOAST BİLDİRİMİ
-           ========================================================================= */
-        function showToast(message, type = "success") {
-            const toast = document.createElement("div");
-            const bgClass = type === "info" ? "bg-slate-800 text-white" : "bg-[#1e293b] text-white border border-amber-500/40";
-            toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5 transition-all duration-300 translate-y-2 opacity-0 ${bgClass}`;
-            toast.innerHTML = `
-                <svg class="w-4 h-4 shrink-0 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-                </svg>
-                <span>${message}</span>
-            `;
-            toastContainer.appendChild(toast);
-            requestAnimationFrame(() => toast.classList.remove("translate-y-2", "opacity-0"));
-            setTimeout(() => {
+        // Okuma Atölyesi Modalı
+        const worksheetModal = document.getElementById("worksheetModal");
+        const worksheetModalTitle = document.getElementById("worksheetModalTitle");
+        const worksheetPrintArea = document.getElementById("worksheetPrintArea");
+        const worksheetBadge = document.getElementById("worksheetBadge");
+        const worksheetInnerTitle = document.getElementById("worksheetInnerTitle");
+        const worksheetInnerSubtitle = document.getElementById("worksheetInnerSubtitle");
+        const worksheetDynamicFields = document.getElementById("worksheetDynamicFields");
+        const wsStudentName = document.getElementById("wsStudentName");
+        const wsStudentClass = document.getElementById("wsStudentClass");
+        const wsDate = document.getElementById("wsDate");
+        const printWorksheetBtn = document.getElementById("printWorksheetBtn");
+        const clearWorksheetBtn = document.getElementById("clearWorksheetBtn");
+        const closeWorksheetModalBtn = document.getElementById("closeWorksheetModalBtn");
                 toast.classList.add("translate-y-2", "opacity-0");
                 setTimeout(() => toast.remove(), 300);
             }, 2400);
@@ -1531,16 +1719,241 @@
         }
 
         /* =========================================================================
-           7. SEKMELER, ALT FİLTRELER VE KART ÇİZİMİ
+           6B. OKUMA ATÖLYESİ KARTLARI VE ETKİLEŞİMLİ ÇALIŞMA SAYFASI MODALI
            ========================================================================= */
-        function renderTabs() {
-            tabButtons.forEach(btn => {
-                const isActive = btn.dataset.tab === state.activeTab;
-                if (isActive) {
-                    btn.className = "tab-btn px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl text-sm sm:text-base font-semibold transition bg-[#1e293b] text-white shadow-md inline-flex items-center gap-2";
-                } else {
-                    btn.className = "tab-btn px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl text-sm sm:text-base font-semibold transition bg-white text-slate-700 border border-slate-200 hover:border-amber-500 hover:text-amber-800 inline-flex items-center gap-2";
-                }
+        function renderWorkshops() {
+            resultCountBadge.textContent = `${WORKSHOPS.length} atölye`;
+            workshopGrid.innerHTML = WORKSHOPS.map(ws => `
+                <article class="bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition duration-200 overflow-hidden flex flex-col">
+                    <!-- Afiş Görseli (Bulunamazsa şık yedek kapak) -->
+                    <div class="relative aspect-[4/3] w-full overflow-hidden bg-gradient-to-br ${ws.gradient} flex items-center justify-center">
+                        <img src="${ws.poster}" alt="${ws.title}"
+                            class="w-full h-full object-cover"
+                            onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                        <div class="hidden absolute inset-0 flex flex-col items-center justify-center text-white p-6 text-center">
+                            <span class="text-5xl mb-2">${ws.icon}</span>
+                            <span class="px-3 py-1 rounded-full bg-white/20 text-xs font-bold">${ws.badge}</span>
+                        </div>
+                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-slate-900/75 backdrop-blur-sm text-amber-200 text-xs font-bold">
+                            ${ws.badge}
+                        </span>
+                    </div>
+
+                    <!-- Kart İçeriği -->
+                    <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+                        <div>
+                            <h3 class="text-lg font-extrabold text-slate-800 leading-snug">${ws.title}</h3>
+                            <p class="text-sm text-slate-600 mt-2 leading-relaxed">${ws.goal}</p>
+                        </div>
+
+                        <!-- Eylem Butonları -->
+                        <div class="pt-3 border-t border-slate-100 flex flex-col gap-2.5">
+                            <button type="button" onclick="openWorksheetModal(${ws.id})"
+                                class="w-full py-2.5 px-4 rounded-xl bg-[#1e293b] hover:bg-slate-800 text-white font-semibold text-sm sm:text-base transition flex items-center justify-center gap-2 shadow-sm">
+                                <span>✏️ Çalışma Sayfasını Aç</span>
+                            </button>
+                            <a href="${ws.poster}" download="${ws.poster}"
+                                class="w-full py-2.5 px-4 rounded-xl bg-[#faf8f5] hover:bg-amber-50 text-slate-700 hover:text-amber-900 border border-slate-200 hover:border-amber-400 font-semibold text-sm sm:text-base transition flex items-center justify-center gap-2">
+                                <span>⬇️ Afişi İndir</span>
+                            </a>
+                        </div>
+                    </div>
+                </article>
+            `).join("");
+        }
+
+        function buildAcrosticRows(word) {
+            const container = document.getElementById("acrosticRowsContainer");
+            if (!container) return;
+            const letters = (word || "").replace(/\s+/g, "").toLocaleUpperCase("tr-TR").split("");
+            if (letters.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-500 italic">Yukarıya bir kilit kelime yazdığında her harf için şiir satırı otomatik açılır.</p>`;
+                return;
+            }
+            // Mevcut satır değerlerini koru
+            const prevInputs = Array.from(container.querySelectorAll("input")).map(inp => inp.value);
+            container.innerHTML = letters.map((ch, idx) => `
+                <div class="flex items-center gap-2.5">
+                    <span class="w-9 h-9 rounded-lg bg-amber-500 text-white font-extrabold text-base flex items-center justify-center shrink-0 shadow-sm">${ch}</span>
+                    <input type="text" value="${(prevInputs[idx] || "").replace(/"/g, "&quot;")}"
+                        placeholder="${ch} harfi ile başlayan dizen..."
+                        class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm text-slate-800 focus:border-amber-500 focus:outline-none">
+                </div>
+            `).join("");
+        }
+
+        function openWorksheetModal(workshopId) {
+            const ws = WORKSHOPS.find(w => w.id === workshopId);
+            if (!ws) return;
+
+            state.activeWorkshopId = workshopId;
+            worksheetModalTitle.textContent = ws.title;
+            worksheetBadge.textContent = ws.badge;
+            worksheetInnerTitle.textContent = ws.title;
+            worksheetInnerSubtitle.textContent = ws.goal;
+
+            // Arka plan çerçevesini uygula
+            worksheetPrintArea.style.backgroundImage = `url('${ws.bg}')`;
+
+            // Bugünün tarihini varsayılan olarak koy
+            if (!wsDate.value) {
+                const today = new Date();
+                wsDate.value = today.toISOString().split("T")[0];
+            }
+
+            // Atölyeye özel form alanlarını oluştur
+            let fieldsHTML = "";
+            if (workshopId === 1) {
+                fieldsHTML = `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Kitap Adı</label>
+                            <input type="text" placeholder="Okuduğun kitabın adı..." class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm focus:border-amber-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Kahramanım</label>
+                            <input type="text" placeholder="Seçtiğin kahramanın adı..." class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm focus:border-amber-500 focus:outline-none">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Altın Cümle (Kitaptan Alıntı)</label>
+                        <textarea rows="3" placeholder="Kitapta seni en çok etkileyen cümleyi buraya yaz..." class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm focus:border-amber-500 focus:outline-none"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Kahramanı Simgeleyen Çizim / Sembol Notum</label>
+                        <textarea rows="4" placeholder="Ayracında hangi sembolü veya çizimi kullanacaksın? Kısaca tarif et ya da yazdırdıktan sonra bu alana çiz..." class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm focus:border-amber-500 focus:outline-none"></textarea>
+                    </div>
+                `;
+            } else if (workshopId === 2) {
+                fieldsHTML = `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Kitap Adı</label>
+                            <input type="text" placeholder="Okuduğun kitabın adı..." class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm focus:border-amber-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Kilit Kelime</label>
+                            <input id="acrosticKeywordInput" type="text" maxlength="16" placeholder="Örn: DOSTLUK"
+                                class="w-full px-3 py-2.5 rounded-lg border border-amber-400 bg-amber-50/40 text-sm font-bold uppercase focus:border-amber-500 focus:outline-none">
+                        </div>
+                    </div>
+                    <div class="pt-1">
+                        <label class="block text-xs font-bold text-slate-700 mb-2">Akrostiş Şiirim</label>
+                        <div id="acrosticRowsContainer" class="space-y-2.5"></div>
+                    </div>
+                `;
+            } else if (workshopId === 3) {
+                fieldsHTML = `
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Kitap Adı</label>
+                        <input type="text" placeholder="Okuduğun kitabın adı..." class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm focus:border-amber-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Çarpıcı Kanca Cümlesi</label>
+                        <input type="text" placeholder="Okuru ilk saniyede meraklandıracak tek bir cümle..." class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm focus:border-amber-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Arka Kapak Özeti (Spoiler Vermeden 3–4 Cümle)</label>
+                        <textarea rows="5" placeholder="Kitabın sonunu söylemeden okuru içine çekecek arka kapak yazını oluştur..." class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm focus:border-amber-500 focus:outline-none"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Kendi Yayınevim / Editör Adım</label>
+                        <input type="text" placeholder="Örn: Hayalperest Genç Editörlük" class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm focus:border-amber-500 focus:outline-none">
+                    </div>
+                `;
+            } else if (workshopId === 4) {
+                const rows = [1, 2, 3, 4].map(n => `
+                    <div class="p-3 rounded-xl bg-[#faf8f5] border border-slate-200/90 space-y-2">
+                        <p class="text-xs font-extrabold text-amber-800">${n}. Avlanan Kelime</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <input type="text" placeholder="Avladığım Kelime" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:border-amber-500 focus:outline-none">
+                            <input type="text" placeholder="Tahminim" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:border-amber-500 focus:outline-none">
+                            <input type="text" placeholder="Sözlük Anlamı" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:border-amber-500 focus:outline-none">
+                            <input type="text" placeholder="Kendi Cümlem" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:border-amber-500 focus:outline-none">
+                        </div>
+                    </div>
+                `).join("");
+                fieldsHTML = `
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Kitap Adı</label>
+                        <input type="text" placeholder="Okuduğun kitabın adı..." class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm focus:border-amber-500 focus:outline-none">
+                    </div>
+                    <div class="space-y-3">${rows}</div>
+                `;
+            } else if (workshopId === 5) {
+                const qRows = [1, 2, 3, 4, 5].map(n => `
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Soru ${n}</label>
+                        <input type="text" placeholder="Yazara sormak istediğin ${n}. soru..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:border-amber-500 focus:outline-none">
+                    </div>
+                `).join("");
+                fieldsHTML = `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Kitap Adı</label>
+                            <input type="text" placeholder="Okuduğun kitabın adı..." class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm focus:border-amber-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Yazarın Adı</label>
+                            <input type="text" placeholder="Röportaj yapacağın yazar..." class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm focus:border-amber-500 focus:outline-none">
+                        </div>
+                    </div>
+                    <div class="space-y-3">${qRows}</div>
+                `;
+            } else if (workshopId === 6) {
+                fieldsHTML = `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Kitap Adı</label>
+                            <input type="text" placeholder="Okuduğun kitabın adı..." class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm focus:border-amber-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Seçtiğim Kahraman</label>
+                            <input type="text" placeholder="Mektup yazacağın kahraman..." class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm focus:border-amber-500 focus:outline-none">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Hitap</label>
+                        <input type="text" placeholder="Örn: Sevgili Berk," class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm focus:border-amber-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Tavsiye Mektubum</label>
+                        <textarea rows="6" placeholder="Kahramana vermek istediğin tavsiyeleri ve duygularını buraya yaz..." class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm focus:border-amber-500 focus:outline-none"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">İmza</label>
+                        <input type="text" placeholder="Sevgilerle, ..." class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm focus:border-amber-500 focus:outline-none">
+                    </div>
+                `;
+            }
+
+            worksheetDynamicFields.innerHTML = fieldsHTML;
+
+            if (workshopId === 2) {
+                const kwInput = document.getElementById("acrosticKeywordInput");
+                buildAcrosticRows("");
+                kwInput.addEventListener("input", (e) => buildAcrosticRows(e.target.value));
+            }
+
+            worksheetModal.classList.remove("hidden");
+            document.body.style.overflow = "hidden";
+        }
+
+        function closeWorksheetModal() {
+            worksheetModal.classList.add("hidden");
+            state.activeWorkshopId = null;
+            document.body.style.overflow = "";
+        }
+
+        function clearWorksheetForm() {
+            worksheetDynamicFields.querySelectorAll("input, textarea").forEach(el => {
+                el.value = "";
+            });
+            if (state.activeWorkshopId === 2) {
+                buildAcrosticRows("");
+            }
+            showToast("Çalışma sayfası temizlendi.", "info");
+        }
             });
         }
 
@@ -1641,6 +2054,20 @@
 
         function renderView() {
             const q = normalizeTR(state.searchQuery);
+
+            // Okuma Atölyesi sekmesi aktifse ve arama yoksa 6 atölye kartını göster
+            if (!q && state.activeTab === "workshop") {
+                sectionHeading.textContent = "🎨 Okuma Atölyesi";
+                sectionDescription.textContent = "Okuduğun kitabın ardından afişi incele, etkileşimli çalışma sayfasını ekranda doldur ve A4 PDF olarak yazdır.";
+                cardsGrid.classList.add("hidden");
+                emptyState.classList.add("hidden");
+                requestsBoardSection.classList.add("hidden");
+                workshopSection.classList.remove("hidden");
+                renderWorkshops();
+                return;
+            }
+
+            workshopSection.classList.add("hidden");
 
             // Kütüphane Talepleri sekmesi aktifse ve arama yoksa liderlik tablosunu göster
             if (!q && state.activeTab === "requests") {
@@ -1802,6 +2229,13 @@
             if (e.target === trailerModal) closeTrailerModal();
         });
 
+        printWorksheetBtn.addEventListener("click", () => window.print());
+        clearWorksheetBtn.addEventListener("click", clearWorksheetForm);
+        closeWorksheetModalBtn.addEventListener("click", closeWorksheetModal);
+        worksheetModal.addEventListener("click", (e) => {
+            if (e.target === worksheetModal) closeWorksheetModal();
+        });
+
         copyRequestsBtn.addEventListener("click", copyRequestsList);
 
         clearRequestsBtn.addEventListener("click", () => {
@@ -1813,8 +2247,9 @@
         });
 
         document.addEventListener("keydown", (e) => {
-            if (e.key === "Escape" && !trailerModal.classList.contains("hidden")) {
-                closeTrailerModal();
+            if (e.key === "Escape") {
+                if (!trailerModal.classList.contains("hidden")) closeTrailerModal();
+                if (!worksheetModal.classList.contains("hidden")) closeWorksheetModal();
             }
         });
 
