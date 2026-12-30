@@ -54,10 +54,10 @@
             body * {
                 visibility: hidden;
             }
-            #worksheetPrintArea, #worksheetPrintArea * {
+            .print-target, .print-target * {
                 visibility: visible;
             }
-            #worksheetPrintArea {
+            .print-target {
                 position: fixed !important;
                 left: 0 !important;
                 top: 0 !important;
@@ -69,10 +69,10 @@
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
             }
-            #worksheetPrintArea input,
-            #worksheetPrintArea textarea {
+            .print-target input,
+            .print-target textarea {
                 border-color: transparent !important;
-                background-color: rgba(255, 255, 255, 0.78) !important;
+                background-color: rgba(255, 255, 255, 0.82) !important;
                 box-shadow: none !important;
             }
         }
@@ -218,9 +218,9 @@
             <div id="requestsListContainer" class="p-5 sm:p-6 space-y-3"></div>
         </section>
 
-        <!-- Okuma Atölyesi Kartları Izgarası -->
+        <!-- Okuma Atölyesi Kartları Izgarası (Kompakt & Görselsiz) -->
         <section id="workshopsSection" class="hidden">
-            <div id="workshopsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            <div id="workshopsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </section>
 
         <!-- Boş Sonuç Durumu -->
@@ -281,39 +281,85 @@
         </div>
     </div>
 
-    <!-- Etkileşimli Çalışma Kâğıdı Modalı -->
-    <div id="worksheetModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-900/75 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="worksheetModalTitle">
-        <div class="animate-modal bg-white w-full max-w-4xl rounded-2xl shadow-2xl overflow-hidden border border-slate-200 max-h-[94vh] flex flex-col">
-            <!-- Modal Üst Bar -->
-            <div class="px-5 py-4 bg-[#1e293b] text-white flex flex-wrap items-center justify-between gap-3">
+    <!-- Etkileşimli Okuma Atölyesi Modalı (Kılavuz + Çalışma Sayfası Sekmeli) -->
+    <div id="worksheetModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-5 bg-slate-900/75 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="worksheetModalTitle">
+        <div class="animate-modal bg-white w-full max-w-4xl rounded-2xl shadow-2xl overflow-hidden border border-slate-200 max-h-[95vh] flex flex-col">
+            <!-- Modal Üst Başlık -->
+            <div class="px-5 py-4 bg-[#1e293b] text-white flex items-center justify-between gap-3">
                 <div class="min-w-0">
-                    <p id="worksheetModalSubtitle" class="text-xs font-semibold text-amber-300 uppercase tracking-wider truncate">Okuma Atölyesi Çalışma Kâğıdı</p>
+                    <p id="worksheetModalSubtitle" class="text-xs font-semibold text-amber-300 uppercase tracking-wider truncate">Okuma Atölyesi</p>
                     <h3 id="worksheetModalTitle" class="text-base sm:text-xl font-bold truncate"></h3>
                 </div>
-                <div class="flex items-center gap-2 shrink-0">
+                <button id="closeWorksheetModalBtn" type="button" aria-label="Pencereyi kapat"
+                    class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Modal Sekme Çubuğu -->
+            <div class="px-4 sm:px-5 pt-3 pb-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2.5">
+                <div class="inline-flex p-1 rounded-xl bg-slate-200/80 gap-1">
+                    <button id="modalTabGuideBtn" type="button" onclick="switchWorkshopModalTab('guide')"
+                        class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition">
+                        📋 Atölye Kılavuzu
+                    </button>
+                    <button id="modalTabWorksheetBtn" type="button" onclick="switchWorkshopModalTab('worksheet')"
+                        class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition">
+                        ✏️ Çalışma Sayfası
+                    </button>
+                </div>
+
+                <!-- Kılavuz Sekmesi Aksiyonları -->
+                <div id="guideActionsBar" class="flex flex-wrap items-center gap-2">
+                    <a id="downloadGuideBtn" href="#" download
+                        class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs sm:text-sm transition inline-flex items-center gap-1.5 shadow-sm">
+                        <span>⬇️ Kılavuzu İndir</span>
+                    </a>
+                    <button id="printGuideBtn" type="button"
+                        class="px-3.5 py-2 rounded-xl bg-[#1e293b] hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm transition inline-flex items-center gap-1.5">
+                        <span>🖨️ Yazdır</span>
+                    </button>
+                </div>
+
+                <!-- Çalışma Sayfası Sekmesi Aksiyonları -->
+                <div id="worksheetActionsBar" class="hidden flex flex-wrap items-center gap-2">
+                    <a id="downloadBlankWorksheetBtn" href="#" download
+                        class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold text-xs sm:text-sm transition inline-flex items-center gap-1.5">
+                        <span>⬇️ Boş Kâğıdı İndir</span>
+                    </a>
                     <button id="printWorksheetBtn" type="button"
-                        class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs sm:text-sm transition flex items-center gap-1.5 shadow-sm">
+                        class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs sm:text-sm transition inline-flex items-center gap-1.5 shadow-sm">
                         <span>🖨️ Yazdır / PDF</span>
                     </button>
                     <button id="clearWorksheetBtn" type="button"
-                        class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs sm:text-sm transition">
+                        class="px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-xs sm:text-sm transition">
                         🧹 Temizle
-                    </button>
-                    <button id="closeWorksheetModalBtn" type="button" aria-label="Çalışma sayfasını kapat"
-                        class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-                        </svg>
                     </button>
                 </div>
             </div>
 
-            <!-- Çalışma Kâğıdı Gövdesi -->
-            <div class="p-4 sm:p-6 overflow-y-auto bg-slate-100 flex justify-center">
-                <div id="worksheetPrintArea"
-                    class="relative w-full max-w-2xl min-h-[680px] rounded-2xl shadow-lg border border-slate-300 overflow-hidden bg-white bg-cover bg-center p-6 sm:p-10 flex flex-col justify-between"
-                    style="background-size: cover; background-position: center;">
-                    <div id="worksheetDynamicFields" class="relative z-10 space-y-4"></div>
+            <!-- Modal İçerik Alanı -->
+            <div class="p-4 sm:p-6 overflow-y-auto bg-slate-100 flex-1">
+                <!-- Sekme 1: Atölye Kılavuzu (Tam Sayfa Afiş) -->
+                <div id="workshopGuidePanel" class="flex flex-col items-center">
+                    <div id="guidePrintArea" class="w-full max-w-2xl bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+                        <img id="guidePosterImg" src="" alt="Atölye Kılavuzu" class="w-full h-auto block object-contain">
+                        <div id="guidePosterFallback" class="hidden p-10 text-center text-slate-600">
+                            <p class="text-base font-bold text-slate-800">Kılavuz afişi yüklenemedi</p>
+                            <p class="text-sm mt-1">Depoda ilgili görsel dosyasının bulunduğundan emin olun.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sekme 2: Etkileşimli Çalışma Sayfası -->
+                <div id="workshopWorksheetPanel" class="hidden flex justify-center">
+                    <div id="worksheetPrintArea"
+                        class="relative w-full max-w-2xl min-h-[720px] rounded-2xl shadow-lg border border-slate-300 overflow-hidden bg-white bg-cover bg-center p-5 sm:p-9 flex flex-col justify-between"
+                        style="background-size: cover; background-position: center;">
+                        <div id="worksheetDynamicFields" class="relative z-10 space-y-4"></div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1414,63 +1460,70 @@
         const STORAGE_KEY = "dijitalden_sahneye_kutuphane_talepleri_v3";
 
         const state = {
-            activeTab: "featured", // featured | subjects | values | aile | ogretmen | requests
+            activeTab: "featured", // featured | subjects | values | aile | ogretmen | requests | workshops
             selectedSubject: "Tümü",
             selectedValue: "Tümü",
             searchQuery: "",
             requests: loadRequests(),
             activeModalBookId: null,
-            activeWorkshopId: null
+            activeWorkshopId: null,
+            activeWorkshopModalTab: "guide" // guide | worksheet
         };
 
         const WORKSHOPS = [
             {
                 id: 1,
-                title: "Karakterden Mektup",
+                icon: "✉️",
+                title: "Karakterime Tavsiye Mektubu",
                 subtitle: "Mektup Atölyesi",
                 poster: "atolye1.jpg",
                 background: "arkaplan1.jpg",
-                description: "Okuduğun kitaptaki en sevdiğin karaktere ya da onun ağzından başka bir karaktere samimi bir mektup yaz."
+                description: "Okuduğun kitaptan bir karakter seç; ona yaşadığı olaylarla ilgili samimi tavsiyelerini içeren bir mektup yaz."
             },
             {
                 id: 2,
-                title: "Akrostiş Şiir Atölyesi",
-                subtitle: "Söz Varlığı & Şiir",
+                icon: "❓",
+                title: "Yazara Soru Yağmuru",
+                subtitle: "Söyleşi & Merak",
                 poster: "atolye2.jpg",
                 background: "arkaplan2.jpg",
-                description: "Seçtiğin kitabın veya kahramanın adını yaz; baş harfleriyle kendi özgün akrostiş şiirini oluştur."
+                description: "Kitabın yazarıyla karşılaşsaydın ona neleri merak edip sorardın? En özgün sorularını sırala."
             },
             {
                 id: 3,
-                title: "Alternatif Son & Sahne",
-                subtitle: "Yaratıcı Yazma",
+                icon: "🔎",
+                title: "Kelime Avcıları",
+                subtitle: "Söz Varlığı",
                 poster: "atolye3.jpg",
                 background: "arkaplan3.jpg",
-                description: "Kitabın sonunu değiştirme şansın olsaydı olaylar nasıl biterdi? Kendi final sahneni kurgula."
+                description: "Kitabı okurken dikkatini çeken yeni ve ilginç kelimeleri yakala; anlamlarını tahmin edip kendi cümlelerinde kullan."
             },
             {
                 id: 4,
-                title: "Okuma Günlüğüm",
-                subtitle: "Alıntı & Değerlendirme",
+                icon: "📖",
+                title: "Arka Kapak Tasarımı",
+                subtitle: "Tanıtım & Özet",
                 poster: "atolye4.jpg",
                 background: "arkaplan4.jpg",
-                description: "Kitapta seni en çok etkileyen cümleyi, sahneyi ve okurken hissettiklerini çalışma kâğıdına kaydet."
+                description: "Kitabın sonunu ele vermeden okurlarda merak uyandıracak etkileyici bir arka kapak tanıtımı ve sloganı yaz."
             },
             {
                 id: 5,
-                title: "Kitap Ayracı Tasarla",
-                subtitle: "Ayraç Atölyesi",
+                icon: "✍️",
+                title: "Akrostiş Şiir Yazımı",
+                subtitle: "Şiir Atölyesi",
                 poster: "atolye5.jpg",
                 background: "arkaplan5.jpg",
-                description: "Okuduğun kitaptan ilham alan unutulmaz bir söz seç ve kendi özel kitap ayracını tasarla."
+                description: "Kitabın veya kahramanın adını yaz; her harfiyle kitabı yansıtan özgün bir akrostiş şiir oluştur."
             },
             {
                 id: 6,
-                title: "Değerler ve Mesaj Panosu",
-                subtitle: "Maarif Değerleri",
+                icon: "🔖",
+                title: "Ayraç Tasarımı",
+                subtitle: "Tasarım Atölyesi",
                 poster: "atolye6.jpg",
                 background: "arkaplan6.jpg",
-                description: "Kitapta öne çıkan Maarif değerini belirle ve bu eserin sana kattığı en önemli mesajı paylaş."
+                description: "Kitaptan seni en çok etkileyen sözü veya okuma mottonu seçerek kendine özel kitap ayracını tasarla."
             }
         ];
 
@@ -1535,6 +1588,18 @@
         const worksheetModal = document.getElementById("worksheetModal");
         const worksheetModalTitle = document.getElementById("worksheetModalTitle");
         const worksheetModalSubtitle = document.getElementById("worksheetModalSubtitle");
+        const modalTabGuideBtn = document.getElementById("modalTabGuideBtn");
+        const modalTabWorksheetBtn = document.getElementById("modalTabWorksheetBtn");
+        const guideActionsBar = document.getElementById("guideActionsBar");
+        const worksheetActionsBar = document.getElementById("worksheetActionsBar");
+        const downloadGuideBtn = document.getElementById("downloadGuideBtn");
+        const printGuideBtn = document.getElementById("printGuideBtn");
+        const downloadBlankWorksheetBtn = document.getElementById("downloadBlankWorksheetBtn");
+        const workshopGuidePanel = document.getElementById("workshopGuidePanel");
+        const workshopWorksheetPanel = document.getElementById("workshopWorksheetPanel");
+        const guidePrintArea = document.getElementById("guidePrintArea");
+        const guidePosterImg = document.getElementById("guidePosterImg");
+        const guidePosterFallback = document.getElementById("guidePosterFallback");
         const worksheetPrintArea = document.getElementById("worksheetPrintArea");
         const worksheetDynamicFields = document.getElementById("worksheetDynamicFields");
         const printWorksheetBtn = document.getElementById("printWorksheetBtn");
@@ -1764,27 +1829,59 @@
         function renderWorkshops() {
             resultCountBadge.textContent = `${WORKSHOPS.length} atölye`;
             workshopsGrid.innerHTML = WORKSHOPS.map(w => `
-                <article class="bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition duration-200 overflow-hidden flex flex-col">
-                    <div class="relative aspect-[4/3] bg-slate-100 overflow-hidden">
-                        <img src="${w.poster}" alt="${w.title}" loading="lazy"
-                            class="w-full h-full object-cover hover:scale-105 transition duration-300"
-                            onerror="this.parentElement.innerHTML='<div class=\'w-full h-full flex items-center justify-center bg-gradient-to-br from-slate-700 to-slate-900 text-amber-200 font-bold text-lg p-4 text-center\'>🎨 ${w.title}</div>'">
-                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-[#1e293b]/85 backdrop-blur-sm text-amber-300 text-xs font-bold">
-                            ${w.subtitle}
-                        </span>
-                    </div>
-                    <div class="p-5 flex-1 flex flex-col justify-between gap-4">
-                        <div>
-                            <h3 class="text-lg font-extrabold text-slate-800">${w.title}</h3>
-                            <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">${w.description}</p>
+                <article class="bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md hover:border-amber-400 transition duration-200 p-5 flex flex-col justify-between gap-4">
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200/80 text-xl flex items-center justify-center shrink-0">
+                                ${w.icon}
+                            </span>
+                            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold">
+                                Atölye ${w.id} • ${w.subtitle}
+                            </span>
                         </div>
-                        <button type="button" onclick="openWorksheetModal(${w.id})"
-                            class="w-full py-2.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-[0.99] text-white font-semibold text-sm sm:text-base transition flex items-center justify-center gap-2 shadow-sm">
-                            <span>✏️ Çalışma Kâğıdını Aç</span>
+                        <h3 class="text-base sm:text-lg font-extrabold text-slate-800 leading-snug">${w.title}</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${w.description}</p>
+                    </div>
+                    <div class="pt-3 border-t border-slate-100 grid grid-cols-2 gap-2">
+                        <button type="button" onclick="openWorksheetModal(${w.id}, 'guide')"
+                            class="py-2 px-3 rounded-xl bg-[#1e293b] hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-1.5">
+                            <span>📋 Kılavuz</span>
+                        </button>
+                        <button type="button" onclick="openWorksheetModal(${w.id}, 'worksheet')"
+                            class="py-2 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-1.5">
+                            <span>✏️ Çalışma</span>
                         </button>
                     </div>
                 </article>
             `).join("");
+        }
+
+        function switchWorkshopModalTab(tabName) {
+            state.activeWorkshopModalTab = tabName;
+            const isGuide = tabName === "guide";
+
+            if (isGuide) {
+                modalTabGuideBtn.className = "px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-[#1e293b] text-white shadow-sm";
+                modalTabWorksheetBtn.className = "px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 hover:text-slate-900";
+                workshopGuidePanel.classList.remove("hidden");
+                workshopWorksheetPanel.classList.add("hidden");
+                guideActionsBar.classList.remove("hidden");
+                worksheetActionsBar.classList.add("hidden");
+            } else {
+                modalTabWorksheetBtn.className = "px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-amber-600 text-white shadow-sm";
+                modalTabGuideBtn.className = "px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 hover:text-slate-900";
+                workshopWorksheetPanel.classList.remove("hidden");
+                workshopGuidePanel.classList.add("hidden");
+                worksheetActionsBar.classList.remove("hidden");
+                guideActionsBar.classList.add("hidden");
+            }
+        }
+
+        function printWorkshopTarget(targetEl) {
+            guidePrintArea.classList.remove("print-target");
+            worksheetPrintArea.classList.remove("print-target");
+            targetEl.classList.add("print-target");
+            window.print();
         }
 
         function buildAcrosticRows(word) {
@@ -1792,7 +1889,7 @@
             if (!container) return;
             const clean = (word || "").trim().toLocaleUpperCase("tr-TR").replace(/[^A-ZÇĞİÖŞÜ0-9]/g, "");
             if (!clean) {
-                container.innerHTML = `<p class="text-xs text-slate-600 bg-white/80 rounded-xl px-3 py-2 border border-slate-200">Yukarıya bir kitap veya kahraman adı yazdığında her harf için şiir satırları burada otomatik açılacaktır.</p>`;
+                container.innerHTML = `<p class="text-xs text-slate-600 bg-white/85 rounded-xl px-3 py-2 border border-slate-200">Yukarıya bir kitap veya kahraman adı yazdığında her harf için şiir satırları burada otomatik açılacaktır.</p>`;
                 return;
             }
             const letters = Array.from(clean).slice(0, 18);
@@ -1800,15 +1897,16 @@
                 <div class="flex items-center gap-2">
                     <span class="w-9 h-9 rounded-lg bg-[#1e293b] text-amber-300 font-extrabold text-base flex items-center justify-center shrink-0 shadow-sm">${ch}</span>
                     <input type="text" placeholder="${idx + 1}. dizeyi yaz..."
-                        class="w-full px-3 py-2 rounded-lg bg-white/85 border border-slate-300 text-slate-800 text-sm focus:border-amber-500 focus:outline-none">
+                        class="w-full px-3 py-2 rounded-lg bg-white/90 border border-slate-300 text-slate-800 text-sm focus:border-amber-500 focus:outline-none">
                 </div>
             `).join("");
         }
 
         function getWorksheetFieldsHTML(workshopId) {
+            // 1: Karakterime Tavsiye Mektubu
             if (workshopId === 1) {
                 return `
-                    <div class="bg-white/85 backdrop-blur-[2px] rounded-xl p-4 sm:p-5 border border-amber-200/80 shadow-sm space-y-3">
+                    <div class="bg-white/88 backdrop-blur-[2px] rounded-xl p-4 sm:p-5 border border-amber-200/80 shadow-sm space-y-3">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Adın Soyadın / Sınıfın</label>
@@ -1821,11 +1919,11 @@
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1">Sevgili ...</label>
-                            <input type="text" placeholder="Mektubu yazdığın karakterin adı" class="w-full px-3 py-2 rounded-lg bg-white/90 border border-slate-300 text-sm text-slate-800 focus:border-amber-500 focus:outline-none">
+                            <input type="text" placeholder="Tavsiye mektubu yazdığın karakterin adı" class="w-full px-3 py-2 rounded-lg bg-white/90 border border-slate-300 text-sm text-slate-800 focus:border-amber-500 focus:outline-none">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Mektubun</label>
-                            <textarea rows="10" placeholder="Karaktere söylemek istediklerini, sorduğun soruları ve tavsiyelerini buraya yaz..." class="w-full px-3 py-2.5 rounded-lg bg-white/90 border border-slate-300 text-sm text-slate-800 leading-relaxed focus:border-amber-500 focus:outline-none resize-none"></textarea>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Tavsiye Mektubun</label>
+                            <textarea rows="10" placeholder="Karakterin yerinde olsaydın ne yapardın? Ona vermek istediğin tavsiyeleri ve duygularını buraya yaz..." class="w-full px-3 py-2.5 rounded-lg bg-white/90 border border-slate-300 text-sm text-slate-800 leading-relaxed focus:border-amber-500 focus:outline-none resize-none"></textarea>
                         </div>
                         <div class="flex justify-end">
                             <div class="w-full sm:w-64">
@@ -1836,9 +1934,96 @@
                     </div>
                 `;
             }
+            // 2: Yazara Soru Yağmuru
             if (workshopId === 2) {
                 return `
-                    <div class="bg-white/85 backdrop-blur-[2px] rounded-xl p-4 sm:p-5 border border-amber-200/80 shadow-sm space-y-3">
+                    <div class="bg-white/88 backdrop-blur-[2px] rounded-xl p-4 sm:p-5 border border-amber-200/80 shadow-sm space-y-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Adın Soyadın / Sınıfın</label>
+                                <input type="text" placeholder="Adın Soyadın - Sınıfın" class="w-full px-3 py-2 rounded-lg bg-white/90 border border-slate-300 text-sm text-slate-800 focus:border-amber-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Kitabın Adı ve Yazarı</label>
+                                <input type="text" placeholder="Örn: Ekonomi Okulu - Yaşar Bayraktar" class="w-full px-3 py-2 rounded-lg bg-white/90 border border-slate-300 text-sm text-slate-800 focus:border-amber-500 focus:outline-none">
+                            </div>
+                        </div>
+                        <div class="space-y-2 pt-1">
+                            <p class="text-xs font-bold text-slate-700">Yazara Sormak İstediğim Sorular</p>
+                            ${[1, 2, 3, 4, 5].map(n => `
+                                <div class="flex items-center gap-2">
+                                    <span class="w-7 h-7 rounded-lg bg-[#1e293b] text-amber-300 font-extrabold text-xs flex items-center justify-center shrink-0">${n}</span>
+                                    <input type="text" placeholder="${n}. sorunu buraya yaz..." class="w-full px-3 py-2 rounded-lg bg-white/90 border border-slate-300 text-sm text-slate-800 focus:border-amber-500 focus:outline-none">
+                                </div>
+                            `).join("")}
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Yazara Kısa Mesajım</label>
+                            <textarea rows="3" placeholder="Kitap hakkında yazara iletmek istediğin kısa bir not..." class="w-full px-3 py-2 rounded-lg bg-white/90 border border-slate-300 text-sm text-slate-800 focus:border-amber-500 focus:outline-none resize-none"></textarea>
+                        </div>
+                    </div>
+                `;
+            }
+            // 3: Kelime Avcıları
+            if (workshopId === 3) {
+                return `
+                    <div class="bg-white/88 backdrop-blur-[2px] rounded-xl p-4 sm:p-5 border border-amber-200/80 shadow-sm space-y-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Adın Soyadın / Sınıfın</label>
+                                <input type="text" placeholder="Adın Soyadın - Sınıfın" class="w-full px-3 py-2 rounded-lg bg-white/90 border border-slate-300 text-sm text-slate-800 focus:border-amber-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Kitabın Adı</label>
+                                <input type="text" placeholder="Kelimeleri avladığın kitabın adı" class="w-full px-3 py-2 rounded-lg bg-white/90 border border-slate-300 text-sm text-slate-800 focus:border-amber-500 focus:outline-none">
+                            </div>
+                        </div>
+                        <div class="space-y-2.5 pt-1">
+                            <p class="text-xs font-bold text-slate-700">Yakaladığım Yeni Kelimeler</p>
+                            ${[1, 2, 3, 4, 5].map(n => `
+                                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 p-2.5 rounded-xl bg-amber-50/70 border border-amber-200/70">
+                                    <input type="text" placeholder="${n}. Kelime" class="sm:col-span-3 px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs sm:text-sm font-bold text-slate-800 focus:border-amber-500 focus:outline-none">
+                                    <input type="text" placeholder="Anlamı / Tahminim" class="sm:col-span-4 px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs sm:text-sm text-slate-800 focus:border-amber-500 focus:outline-none">
+                                    <input type="text" placeholder="Kendi cümlemde kullanımı" class="sm:col-span-5 px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs sm:text-sm text-slate-800 focus:border-amber-500 focus:outline-none">
+                                </div>
+                            `).join("")}
+                        </div>
+                    </div>
+                `;
+            }
+            // 4: Arka Kapak Tasarımı
+            if (workshopId === 4) {
+                return `
+                    <div class="bg-white/88 backdrop-blur-[2px] rounded-xl p-4 sm:p-5 border border-amber-200/80 shadow-sm space-y-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Adın Soyadın / Sınıfın</label>
+                                <input type="text" placeholder="Adın Soyadın - Sınıfın" class="w-full px-3 py-2 rounded-lg bg-white/90 border border-slate-300 text-sm text-slate-800 focus:border-amber-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Kitabın Adı ve Yazarı</label>
+                                <input type="text" placeholder="Okuduğun kitabın adı ve yazarı" class="w-full px-3 py-2 rounded-lg bg-white/90 border border-slate-300 text-sm text-slate-800 focus:border-amber-500 focus:outline-none">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Arka Kapak Sloganı / Merak Uyandıran Başlık</label>
+                            <input type="text" placeholder="Örn: Tek bir karar her şeyi değiştirebilir..." class="w-full px-3 py-2 rounded-lg bg-white/90 border border-amber-400 text-sm font-bold text-slate-800 focus:border-amber-600 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Arka Kapak Tanıtım Yazım (Spoiler Vermeden!)</label>
+                            <textarea rows="8" placeholder="Kitabın atmosferini ve merak uyandıran olaylarını sonunu söylemeden anlat..." class="w-full px-3 py-2.5 rounded-lg bg-white/90 border border-slate-300 text-sm text-slate-800 leading-relaxed focus:border-amber-500 focus:outline-none resize-none"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Bu Kitabı Kimler Okumalı?</label>
+                            <input type="text" placeholder="Örn: Gizem ve macera seven tüm arkadaşlarım..." class="w-full px-3 py-2 rounded-lg bg-white/90 border border-slate-300 text-sm text-slate-800 focus:border-amber-500 focus:outline-none">
+                        </div>
+                    </div>
+                `;
+            }
+            // 5: Akrostiş Şiir Yazımı
+            if (workshopId === 5) {
+                return `
+                    <div class="bg-white/88 backdrop-blur-[2px] rounded-xl p-4 sm:p-5 border border-amber-200/80 shadow-sm space-y-3">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Adın Soyadın / Sınıfın</label>
@@ -1854,69 +2039,57 @@
                     </div>
                 `;
             }
-            if (workshopId === 5) {
-                return `
-                    <div class="bg-white/85 backdrop-blur-[2px] rounded-xl p-5 border border-amber-200/80 shadow-sm max-w-md mx-auto space-y-4">
-                        <p class="text-xs font-bold uppercase tracking-wider text-amber-800 text-center">Kişisel Kitap Ayracım</p>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Kitabın Adı</label>
-                            <input type="text" placeholder="Örn: Ekonomi Okulu" class="w-full px-3 py-2 rounded-lg bg-white/90 border border-slate-300 text-sm text-slate-800 text-center font-bold focus:border-amber-500 focus:outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Ayraç Sözü / Unutulmaz Alıntı</label>
-                            <textarea rows="6" placeholder="Kitaptan seni en çok etkileyen sözü veya kendi okuma mottonu yaz..." class="w-full px-3 py-2.5 rounded-lg bg-white/90 border border-slate-300 text-sm text-slate-800 text-center leading-relaxed focus:border-amber-500 focus:outline-none resize-none"></textarea>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Tasarlayan</label>
-                            <input type="text" placeholder="Adın Soyadın - Sınıfın" class="w-full px-3 py-2 rounded-lg bg-white/90 border border-slate-300 text-sm text-slate-800 text-center focus:border-amber-500 focus:outline-none">
-                        </div>
-                    </div>
-                `;
-            }
-            // Genel şablon (3, 4 ve 6 numaralı atölyeler)
-            const promptLabel = workshopId === 3
-                ? "Yeni Final Sahnesi / Alternatif Son"
-                : workshopId === 4
-                    ? "En Sevdiğim Bölüm, Alıntı ve Hissettiklerim"
-                    : "Öne Çıkan Maarif Değeri ve Kitaptan Çıkardığım Mesaj";
+            // 6: Ayraç Tasarımı
             return `
-                <div class="bg-white/85 backdrop-blur-[2px] rounded-xl p-4 sm:p-5 border border-amber-200/80 shadow-sm space-y-3">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Adın Soyadın / Sınıfın</label>
-                            <input type="text" placeholder="Adın Soyadın - Sınıfın" class="w-full px-3 py-2 rounded-lg bg-white/90 border border-slate-300 text-sm text-slate-800 focus:border-amber-500 focus:outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Kitabın Adı</label>
-                            <input type="text" placeholder="Okuduğun kitabın adı" class="w-full px-3 py-2 rounded-lg bg-white/90 border border-slate-300 text-sm text-slate-800 focus:border-amber-500 focus:outline-none">
-                        </div>
+                <div class="bg-white/88 backdrop-blur-[2px] rounded-xl p-5 border border-amber-200/80 shadow-sm max-w-md mx-auto space-y-4">
+                    <p class="text-xs font-bold uppercase tracking-wider text-amber-800 text-center">Kişisel Kitap Ayracım</p>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Kitabın Adı</label>
+                        <input type="text" placeholder="Örn: Ekonomi Okulu" class="w-full px-3 py-2 rounded-lg bg-white/90 border border-slate-300 text-sm text-slate-800 text-center font-bold focus:border-amber-500 focus:outline-none">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Başlık / Kısa Özet</label>
-                        <input type="text" placeholder="Çalışmana özgün bir başlık ver..." class="w-full px-3 py-2 rounded-lg bg-white/90 border border-slate-300 text-sm text-slate-800 focus:border-amber-500 focus:outline-none">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Ayraç Sözü / Unutulmaz Alıntı</label>
+                        <textarea rows="7" placeholder="Kitaptan seni en çok etkileyen sözü veya kendi okuma mottonu yaz..." class="w-full px-3 py-2.5 rounded-lg bg-white/90 border border-slate-300 text-sm text-slate-800 text-center leading-relaxed focus:border-amber-500 focus:outline-none resize-none"></textarea>
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">${promptLabel}</label>
-                        <textarea rows="10" placeholder="Düşüncelerini, kurgunu veya notlarını buraya yaz..." class="w-full px-3 py-2.5 rounded-lg bg-white/90 border border-slate-300 text-sm text-slate-800 leading-relaxed focus:border-amber-500 focus:outline-none resize-none"></textarea>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Tasarlayan</label>
+                        <input type="text" placeholder="Adın Soyadın - Sınıfın" class="w-full px-3 py-2 rounded-lg bg-white/90 border border-slate-300 text-sm text-slate-800 text-center focus:border-amber-500 focus:outline-none">
                     </div>
                 </div>
             `;
         }
 
-        function openWorksheetModal(workshopId) {
+        function openWorksheetModal(workshopId, initialTab = "guide") {
             const workshop = WORKSHOPS.find(w => w.id === workshopId);
             if (!workshop) return;
 
             state.activeWorkshopId = workshopId;
-            worksheetModalSubtitle.textContent = `Okuma Atölyesi • ${workshop.subtitle}`;
+            worksheetModalSubtitle.textContent = `Atölye ${workshop.id} • ${workshop.subtitle}`;
             worksheetModalTitle.textContent = workshop.title;
+
+            // Kılavuz afişi ayarları
+            guidePosterImg.classList.remove("hidden");
+            guidePosterFallback.classList.add("hidden");
+            guidePosterImg.src = workshop.poster;
+            guidePosterImg.alt = `${workshop.title} Kılavuzu`;
+            guidePosterImg.onerror = () => {
+                guidePosterImg.classList.add("hidden");
+                guidePosterFallback.classList.remove("hidden");
+            };
+            downloadGuideBtn.href = workshop.poster;
+            downloadGuideBtn.setAttribute("download", `${workshop.title} - Kilavuz.jpg`);
+
+            // Çalışma sayfası ayarları
             worksheetPrintArea.style.backgroundImage = `url('${workshop.background}')`;
             worksheetDynamicFields.innerHTML = getWorksheetFieldsHTML(workshopId);
+            downloadBlankWorksheetBtn.href = workshop.background;
+            downloadBlankWorksheetBtn.setAttribute("download", `${workshop.title} - Bos Calisma Kagidi.jpg`);
 
-            if (workshopId === 2) {
+            if (workshopId === 5) {
                 buildAcrosticRows("");
             }
 
+            switchWorkshopModalTab(initialTab);
             worksheetModal.classList.remove("hidden");
             document.body.style.overflow = "hidden";
         }
@@ -1931,7 +2104,7 @@
             worksheetDynamicFields.querySelectorAll("input, textarea").forEach(el => {
                 el.value = "";
             });
-            if (state.activeWorkshopId === 2) {
+            if (state.activeWorkshopId === 5) {
                 buildAcrosticRows("");
             }
             showToast("Çalışma sayfası temizlendi.", "info");
@@ -2052,7 +2225,7 @@
             // Okuma Atölyesi sekmesi aktifse ve arama yoksa atölyeleri göster
             if (!q && state.activeTab === "workshops") {
                 sectionHeading.textContent = "🎨 Okuma Atölyesi";
-                sectionDescription.textContent = "Okuduğun kitaplarla ilgili etkileşimli çalışma kâğıtlarını doldur, yazdır veya PDF olarak kaydet.";
+                sectionDescription.textContent = "Bir atölye seç; ayrıntılı uygulama kılavuzunu inceleyip indir veya etkileşimli çalışma sayfasını doldur.";
                 cardsGrid.classList.add("hidden");
                 emptyState.classList.add("hidden");
                 requestsBoardSection.classList.add("hidden");
@@ -2238,7 +2411,8 @@
             if (e.target === worksheetModal) closeWorksheetModal();
         });
         clearWorksheetBtn.addEventListener("click", clearWorksheetForm);
-        printWorksheetBtn.addEventListener("click", () => window.print());
+        printGuideBtn.addEventListener("click", () => printWorkshopTarget(guidePrintArea));
+        printWorksheetBtn.addEventListener("click", () => printWorkshopTarget(worksheetPrintArea));
 
         document.addEventListener("keydown", (e) => {
             if (e.key === "Escape") {
